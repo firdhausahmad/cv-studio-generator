@@ -21,8 +21,29 @@ let imported=null;
 function importedMarkup(value){let out='',list=false,first=true;for(let raw of value.split(/\r?\n/)){let line=raw.trim();if(!line){if(list){out+='</ul>';list=false;}continue;}if(/^[-*•]\s+/.test(line)){if(!list){out+='<ul>';list=true;}out+='<li>'+esc(line.replace(/^[-*•]\s+/,''))+'</li>';continue;}if(list){out+='</ul>';list=false;}if(first){out+='<h1>'+esc(line.replace(/^#+\s*/,''))+'</h1>';first=false;}else if(/^#{1,3}\s+/.test(line)||/^(professional summary|summary|core competencies|professional experience|work experience|employment history|technical skills|skills|education|certifications)$/i.test(line)){out+='<h2>'+esc(line.replace(/^#+\s*/,''))+'</h2>';}else{out+='<p>'+esc(line)+'</p>';}}return out+(list?'</ul>':'');}
 function render(){if(imported!==null){$('cv').innerHTML=importedMarkup(imported);$('count').textContent='Imported CV';if($('cvScores').dataset.ready)renderCVSummary();return;}let full=[],short=[];jobs.forEach((j,i)=>{if(featured.has(i)||$('remaining').value==='full')full.push(i);else if($('remaining').value==='summary')short.push(i)});$('count').textContent=`${full.length} detailed · ${short.length} summarised`;let executive=$('mode').value==='executive';$('cv').innerHTML=`<h1>Muhammad Firdhaus bin Ahmad</h1><p class="subtitle">Senior UI/UX Designer</p><p class="contact">Kuala Lumpur, Malaysia · +60123798441 · <a href="mailto:firdhauscreative@gmail.com">firdhauscreative@gmail.com</a><br><a href="https://linkedin.com/in/firdhaus-ahmad">linkedin.com/in/firdhaus-ahmad</a> · <a href="https://firdhaus-ahmad.framer.website">firdhaus-ahmad.framer.website</a></p><h2>Professional Summary</h2><p class="summary">${executive?'Senior UI/UX Designer specialising in scalable, user-centred B2B and B2C SaaS platforms, responsive web applications and mobile products. Experienced in translating complex business requirements into intuitive digital experiences, improving usability, simplifying workflows and establishing scalable design systems. Skilled in end-to-end UX research, journey mapping, wireframing, prototyping and cross-functional collaboration.':'Result-driven Senior UI/UX Designer with over 11 years of experience specialising in scalable, user-centred B2B and B2C SaaS platforms, responsive web applications, and mobile products. Experienced in translating complex business requirements and user needs into intuitive, functional, and engaging digital experiences. Skilled in improving product usability, simplifying complex workflows, and establishing scalable design systems that promote consistency and streamline design-to-development collaboration. Strong expertise in end-to-end UX research, user journey mapping, wireframing, prototyping, and interface design. Adept at collaborating with cross-functional teams and stakeholders to deliver user-focused design solutions aligned with product objectives and business goals.'}</p><h2>Core Competencies</h2><div class="skills"><p><b>Design & Strategy:</b> UI/UX Design, Product Design, UX Strategy, Information Architecture, User Journey Mapping</p><p><b>Research & Testing:</b> User Research, Usability Testing, Qualitative User Testing, User Segmentation, Surveys</p><p><b>Interface & Systems:</b> Design Systems, Wireframing, Rapid Prototyping, Dashboard Design, Responsive Web Design</p><p><b>Collaboration:</b> Stakeholder Management, Cross-functional Collaboration, Mentoring & Leadership</p></div>${full.length?'<h2>Featured Professional Experience</h2>'+full.map(i=>job(i,false)).join(''):''}${short.length?'<h2>Additional Professional Experience</h2>'+short.map(i=>job(i,true)).join(''):''}<h2>Technical Skills</h2><div class="skills"><p><b>Design Tools:</b> Figma, Adobe XD, Photoshop, Illustrator</p><p><b>Web Systems:</b> WordPress, CMS User Experience</p></div><h2>Education</h2><div class="education"><p><b>Bachelor of Science in Architecture (2010–2014)</b><br>International Islamic University Malaysia</p><p><b>Foundation in Architecture (2008–2010)</b><br>International Islamic University Malaysia</p></div>`;if($('cvScores').dataset.ready)renderCVSummary();}
 $('cv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.suggest!==undefined){const i=+b.dataset.suggest;openSuggestion=openSuggestion===i?-1:i;render();if(openSuggestion===i)$('edit-'+i).focus();return;}const key=b.dataset.apply!==undefined?'apply':b.dataset.original!==undefined?'original':null;if(!key)return;const i=+b.dataset[key],before=edits[i];if(key==='apply'){const lines=$('edit-'+i).value.split(/\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length){$('edit-'+i).focus();return;}edits[i]=lines;}else edits[i]=null;openSuggestion=-1;render();offerUndo('Experience wording updated.',()=>{edits[i]=before;render();});$('status').textContent='Experience updated. Save to keep your changes.';});
-$('fields').addEventListener('change' ,e=>{if(e.target.dataset.feature!==undefined){let i=+e.target.dataset.feature;e.target.checked?featured.add(i):featured.delete(i)}if(e.target.dataset.reason!==undefined)selected[+e.target.dataset.reason]=e.target.value;render()});$('remaining').onchange=render;$('reasons').onchange=()=>{rememberReasonPreference();fields();render()};$('mode').onchange=()=>{let m=$('mode').value;featured=new Set(m==='executive'?defaults:jobs.map((_,i)=>i));$('remaining').value=m==='executive'?'summary':'full';fields();render()};$('reset').onclick=()=>{const before={edits:JSON.parse(JSON.stringify(edits)),mode:$('mode').value,remaining:$('remaining').value,reasons:$('reasons').checked,featured:[...featured],selected:[...selected]};offerUndo('CV configuration reset.',()=>{edits=before.edits;openSuggestion=-1;$('mode').value=before.mode;$('remaining').value=before.remaining;$('reasons').checked=before.reasons;rememberReasonPreference();featured=new Set(before.featured);selected=[...before.selected];fields();render();$('status').textContent='Previous CV configuration restored.';if(active!=='cv')auditRender()});$('mode').value='executive';$('remaining').value='summary';$('reasons').checked=false;rememberReasonPreference();featured=new Set(defaults);selected=jobs.map(()=> '');edits=jobs.map(()=>null);openSuggestion=-1;fields();render();$('status').textContent='Default configuration restored.'};$('print').onclick=()=>window.print();function cleanCV(){const c=$('cv').cloneNode(true);c.querySelectorAll('.suggestBtn,.suggestPanel').forEach(n=>n.remove());return c;} $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cleanCV().innerText||cleanCV().textContent);$('status').textContent='CV text copied.'}catch{openSuggestion=-1;render();const range=document.createRange();range.selectNodeContents($('cv'));window.getSelection().removeAllRanges();window.getSelection().addRange(range);$('status').textContent='CV text selected. Press Ctrl+C or Cmd+C to copy.'}};fields();render();
-
+$('fields').addEventListener('change' ,e=>{if(e.target.dataset.feature!==undefined){let i=+e.target.dataset.feature;e.target.checked?featured.add(i):featured.delete(i)}if(e.target.dataset.reason!==undefined)selected[+e.target.dataset.reason]=e.target.value;render()});$('remaining').onchange=render;$('reasons').onchange=()=>{rememberReasonPreference();fields();render()};$('mode').onchange=()=>{let m=$('mode').value;featured=new Set(m==='executive'?defaults:jobs.map((_,i)=>i));$('remaining').value=m==='executive'?'summary':'full';fields();render()};$('reset').onclick=()=>{const before={edits:JSON.parse(JSON.stringify(edits)),mode:$('mode').value,remaining:$('remaining').value,reasons:$('reasons').checked,featured:[...featured],selected:[...selected]};offerUndo('CV configuration reset.',()=>{edits=before.edits;openSuggestion=-1;$('mode').value=before.mode;$('remaining').value=before.remaining;$('reasons').checked=before.reasons;rememberReasonPreference();featured=new Set(before.featured);selected=[...before.selected];fields();render();$('status').textContent='Previous CV configuration restored.';if(active!=='cv')auditRender()});$('mode').value='executive';$('remaining').value='summary';$('reasons').checked=false;rememberReasonPreference();featured=new Set(defaults);selected=jobs.map(()=> '');edits=jobs.map(()=>null);openSuggestion=-1;fields();render();$('status').textContent='Default configuration restored.'};$('print').onclick=()=>window.print();function cleanCV(){const c=$('cv').cloneNode(true);c.querySelectorAll('.suggestBtn,.suggestPanel').forEach(n=>n.remove());return c;} 
+$('copy').onclick = async () => {
+  const text = activityCVText();
+  try {
+    await navigator.clipboard.writeText(text);
+    $('status').textContent = 'CV text copied.';
+  } catch {
+    // Keep manual text selection inside the modal if clipboard access is unavailable.
+    let box = $('copyFallback');
+    if (!box) {
+      box = document.createElement('textarea');
+      box.id = 'copyFallback';
+      box.readOnly = true;
+      box.setAttribute('aria-label','CV text for copying');
+      $('drawerBody').append(box);
+    }
+    box.value = text;
+    box.focus();
+    box.select();
+    $('status').textContent = 'CV text selected. Use Copy or press Ctrl+C / Cmd+C.';
+  }
+};
+fields();render();
 const frameworks={h:{title:"Heuristic Evaluation",scope:"Generator usability — Nielsen’s 10 heuristics",items:[
 ["Visibility of system status",4,"Live preview and employment count are present.","Verify feedback after export and every configuration change."],
 ["Match between system and real world",4,"Familiar CV terminology and separation reasons.","Test labels with job seekers."],
@@ -71,12 +92,12 @@ function autoRefresh(){const results=evaluateContent();for(const k of ['ch','cu'
 function score(k){let a=ratings[k].filter(x=>x!==null);return a.length?Math.round(a.reduce((s,x)=>s+x,0)/(a.length*5)*100):null}
 function metrics(){return Object.keys(frameworks).filter(k=>k.startsWith('c')===active.startsWith('c')).map(k=>{let v=score(k);return `<div class="metric"><small>${frameworks[k].title}</small><strong>${v===null?'Not rated':v+'%'}</strong><small>${ratings[k].filter(x=>x!==null).length}/${ratings[k].length} rated</small><div class="track"><span style="width:${v||0}%"></span></div></div>`}).join('')}
 function auditRender(){if(active.startsWith('c'))autoRefresh();let k=active,f=frameworks[k];$('audit').innerHTML=`<div class="auditintro"><h2>${f.title}</h2><p>${f.scope}</p><p class="muted">${k.startsWith('c')?'Automatically evaluated from the current exportable CV. Scores are editorial rule-based proxies, not recruiter testing or factual verification. Unrated items require manual review; use evaluator notes to record findings.':'Initial ratings are provisional expert estimates from the V4 implementation, not user testing. Review again after changing its configuration.'}</p><p>Scale: 0 = not met · 1 = poor · 2 = weak · 3 = adequate · 4 = good · 5 = excellent. Unrated criteria are excluded. Equal weighting within each framework; percentage = earned points / available points × 100.</p></div><div class="scoregrid" id="metrics">${metrics()}</div><p class="muted" id="context"></p>${f.items.map((x,i)=>`<div class="auditrow"><div><h3>${i+1}. ${x[0]}</h3><p>${x[2]}</p><p class="muted"><b>Recommendation:</b> ${x[3]}</p></div><div><label for="rating-${i}">Rating (0–5)</label><select id="rating-${i}" data-rating="${i}" ${k.startsWith('c')?'disabled':''}>${['Unrated',0,1,2,3,4,5].map(v=>`<option value="${v==='Unrated'?'':v}" ${(v==='Unrated'?ratings[k][i]===null:ratings[k][i]===v)?'selected':''}>${v}</option>`).join('')}</select></div><div class="notes"><label for="note-${i}">Evaluator notes</label><textarea id="note-${i}" data-note="${i}" placeholder="Add observations or evidence">${esc(notes[k][i])}</textarea></div></div>`).join('')}<div class="auditactions"><button id="auditreset">${k.startsWith('c')?'Re-evaluate CV':'Restore estimated ratings'}</button><button id="auditclear" ${k.startsWith('c')?'hidden':''}>Clear ratings</button><button class="primary" id="auditexport">Download assessment report</button></div>`;$('context').textContent='Current CV: '+$('mode').selectedOptions[0].text+' · '+$('count').textContent+' · Reasons '+($('reasons').checked?'visible':'hidden');$('auditreset').onclick=()=>{if(k.startsWith('c')){auditRender();return;}rememberRatings(k,k.startsWith('c')?'Content ratings reset.':'Estimated ratings restored.');ratings[k]=f.items.map(x=>x[1]);auditRender()};$('auditclear').onclick=()=>{rememberRatings(k,'Assessment ratings cleared.');ratings[k]=f.items.map(()=>null);auditRender()};$('auditexport').onclick=exportAudit;}
-function exportAudit(){autoRefresh();let report='CV Studio V20 — Assessment report\n'+($('mode').selectedOptions[0].text+' · '+$('count').textContent)+'\nGenerator estimates and automated rule-based CV content ratings; not validated user testing. Unrated criteria require manual review.\nScale 0–5, equal weighting, unrated excluded.\n';for(let k in frameworks){report+='\n'+frameworks[k].title+': '+(score(k)===null?'Not rated':score(k)+'%')+'\n';frameworks[k].items.forEach((x,i)=>{report+=`${x[0]}: ${ratings[k][i]===null?'Unrated':ratings[k][i]+'/5'}\nObservation: ${x[2]}\nRecommendation: ${x[3]}\nEvaluator notes: ${notes[k][i]}\n\n`})}let url=URL.createObjectURL(new Blob([report],{type:'text/plain'}));let a=document.createElement('a');a.href=url;a.download='CV_Assessment_Report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportAudit(){autoRefresh();let report='CV Studio V21 — Assessment report\n'+($('mode').selectedOptions[0].text+' · '+$('count').textContent)+'\nGenerator estimates and automated rule-based CV content ratings; not validated user testing. Unrated criteria require manual review.\nScale 0–5, equal weighting, unrated excluded.\n';for(let k in frameworks){report+='\n'+frameworks[k].title+': '+(score(k)===null?'Not rated':score(k)+'%')+'\n';frameworks[k].items.forEach((x,i)=>{report+=`${x[0]}: ${ratings[k][i]===null?'Unrated':ratings[k][i]+'/5'}\nObservation: ${x[2]}\nRecommendation: ${x[3]}\nEvaluator notes: ${notes[k][i]}\n\n`})}let url=URL.createObjectURL(new Blob([report],{type:'text/plain'}));let a=document.createElement('a');a.href=url;a.download='CV_Assessment_Report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('audit').addEventListener('change',e=>{if(e.target.dataset.rating!==undefined){ratings[active][+e.target.dataset.rating]=e.target.value===''?null:+e.target.value;$('metrics').innerHTML=metrics()}});$('audit').addEventListener('input',e=>{if(e.target.dataset.note!==undefined)notes[active][+e.target.dataset.note]=e.target.value});
 function switchTab(k){active='cv';$('workspace').hidden=false;$('audit').hidden=true;}
 switchTab('cv');
 
-function renderCVSummary(){autoRefresh();const root=$('cvScores');const opened=[...root.querySelectorAll('details[open]')].map(d=>d.dataset.framework);root.innerHTML=['ch','cu','cf'].map(k=>{const f=frameworks[k],v=score(k),rated=ratings[k].filter(x=>x!==null).length;return `<div class="rhsMetric"><h3>${f.title.replace('CV — ','')}</h3><strong class="rhsScore">${v===null?'Not rated':v+'%'}</strong><small>${rated}/${f.items.length} rated · ${f.items.length-rated} manual checks</small><div class="track"><span style="width:${v||0}%"></span></div><details data-framework="${k}" ${opened.includes(k)?'open':''}><summary>View findings & recommendations</summary>${f.items.map((x,i)=>`<div class="rhsCriterion"><b>${x[0]} · ${ratings[k][i]===null?'Manual review':ratings[k][i]+'/5'}</b><p>${esc(x[2])}</p><p><b>Recommendation:</b> ${esc(x[3])}</p><label for="rhs-${k}-${i}">Evaluator notes</label><textarea id="rhs-${k}-${i}" data-framework="${k}" data-index="${i}" rows="2">${esc(notes[k][i])}</textarea></div>`).join('')}</details></div>`}).join('');}
+function renderCVSummary(){autoRefresh();const root=$('cvScores');const opened=[...root.querySelectorAll('details[open]')].map(d=>d.dataset.framework);root.innerHTML=['ch','cu','cf'].map(k=>{const f=frameworks[k],v=score(k),rated=ratings[k].filter(x=>x!==null).length;return `<div class="rhsMetric"><div class="metricLine"><h3>${f.title.replace('CV — ','')}</h3><strong class="rhsScore">${v===null?'Not rated':v+'%'}</strong></div><small>${rated}/${f.items.length} rated · ${f.items.length-rated} manual checks</small><div class="track"><span style="width:${v||0}%"></span></div><details data-framework="${k}" ${opened.includes(k)?'open':''}><summary>Findings &amp; recommendations<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>${f.items.map((x,i)=>`<div class="rhsCriterion"><b>${x[0]} · ${ratings[k][i]===null?'Manual review':ratings[k][i]+'/5'}</b><p>${esc(x[2])}</p><p><b>Recommendation:</b> ${esc(x[3])}</p><label for="rhs-${k}-${i}">Evaluator notes</label><textarea id="rhs-${k}-${i}" data-framework="${k}" data-index="${i}" rows="2">${esc(notes[k][i])}</textarea></div>`).join('')}</details></div>`}).join('');}
 $('cvScores').addEventListener('input',e=>{if(e.target.matches('textarea[data-framework]'))notes[e.target.dataset.framework][+e.target.dataset.index]=e.target.value;});
 $('refreshCV').onclick=()=>{renderCVSummary();$('rhsStatus').textContent='CV assessment updated.';};
 $('exportCVAssessment').onclick=exportAudit;
@@ -87,7 +108,7 @@ function closeUndo(){clearInterval(undoTimer);undoTimer=null;pendingUndo=null;$(
 function updateUndo(){if(!pendingUndo)return;const ms=pendingUndo.deadline-Date.now();if(ms<=0){closeUndo();return;}$('undoSeconds').textContent=Math.ceil(ms/1000);$('undoBar').style.width=(ms/30000*100)+'%';}
 function offerUndo(message,restore){closeUndo();pendingUndo={deadline:Date.now()+30000,restore};$('undoMessage').textContent=message;$('undoPanel').hidden=false;document.body.classList.add('undo-open');updateUndo();undoTimer=setInterval(updateUndo,100);}
 function rememberRatings(k,message){const before=[...ratings[k]];offerUndo(message,()=>{ratings[k]=[...before];if(active!=='cv')auditRender();});}
-$('undoButton').onclick=()=>{if(!pendingUndo||Date.now()>=pendingUndo.deadline){closeUndo();return;}const restore=pendingUndo.restore;closeUndo();restore();$('saveCv').focus();};
+$('undoButton').onclick=()=>{if(!pendingUndo||Date.now()>=pendingUndo.deadline){closeUndo();return;}const restore=pendingUndo.restore;closeUndo();restore();($('customizer').open ? $('saveCv') : (mobileLayout.matches && document.body.dataset.view === 'assessment' ? $('assessmentNav') : $('customizeCV'))).focus({preventScroll:true});};
 document.addEventListener('visibilitychange',updateUndo);
 
 const SAVE_KEY='cv-studio-v7-draft';
@@ -96,8 +117,21 @@ function rememberReasonPreference(){try{localStorage.setItem(REASON_KEY,JSON.str
 function restoreReasonPreference(){try{const v=localStorage.getItem(REASON_KEY);if(v==='true'||v==='false'){$('reasons').checked=v==='true';fields();render();}}catch(e){}}
 
 let savedDraft=null;
-function syncImport(){ $('importEditor').value=imported||'';$('importStatus').textContent=imported===null?'Original CV active.':'Imported CV active. Original company settings are preserved.';for(const el of document.querySelectorAll('#workspace > aside:first-child select,#workspace > aside:first-child input,#reset'))el.disabled=imported!==null;}
-async function loadCVFile(f){if(!f)return;const ext=f.name.split('.').pop().toLowerCase();if(!['txt','md','pdf','docx'].includes(ext)||f.size>10000000){$('importStatus').textContent='Choose PDF, DOCX, TXT or MD up to 10 MB.';return;} $('importStatus').textContent='Reading your CV…';try{let text;if(ext==='txt'||ext==='md')text=await f.text();else if(ext==='pdf'){const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;try{let pages=[];for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i);const content=await page.getTextContent();pages.push(content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''));}text=pages.join('\n\n');}finally{await doc.destroy();}}else{await new Promise((resolve,reject)=>{if(window.mammoth)return resolve();const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;}if(!text.trim())throw Error('No selectable text found. Scanned PDFs need OCR; paste extracted text instead.');$('importEditor').value=text;$('editorPanel').hidden=false;$('importStatus').textContent=f.name+' loaded. Review extracted text before applying.';}catch(e){$('importStatus').textContent='Unable to read CV. '+(e.message||'Try pasting the text.');}}
+
+function syncImport() {
+  const usingImport = imported !== null;
+  $('importEditor').value = imported || '';
+  $('editorPanel').hidden = !usingImport;
+  $('originalControls').hidden = usingImport;
+  $('importControls').hidden = !usingImport;
+  $('importStatus').textContent = usingImport ? 'Imported CV active.' : 'Original CV active.';
+  $('importStatus').classList.toggle('srOnly', !usingImport);
+  $('reset').hidden = usingImport;
+  for (const el of document.querySelectorAll('#originalControls select, #originalControls input, #reset')) {
+    el.disabled = usingImport;
+  }
+}
+async function loadCVFile(f){if(!f)return;$('importStatus').classList.remove('srOnly');const ext=f.name.split('.').pop().toLowerCase();if(!['txt','md','pdf','docx'].includes(ext)||f.size>10000000){$('importStatus').textContent='Choose PDF, DOCX, TXT or MD up to 10 MB.';return;} $('importStatus').textContent='Reading your CV…';try{let text;if(ext==='txt'||ext==='md')text=await f.text();else if(ext==='pdf'){const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;try{let pages=[];for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i);const content=await page.getTextContent();pages.push(content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''));}text=pages.join('\n\n');}finally{await doc.destroy();}}else{await new Promise((resolve,reject)=>{if(window.mammoth)return resolve();const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;}if(!text.trim())throw Error('No selectable text found. Scanned PDFs need OCR; paste extracted text instead.');$('importEditor').value=text;$('editorPanel').hidden=false;$('importStatus').textContent=f.name+' loaded. Review extracted text before applying.';}catch(e){$('importStatus').textContent='Unable to read CV. '+(e.message||'Try pasting the text.');}}
 $('chooseCV').onclick=()=>$('cvFile').click();$('cvFile').onchange=()=>{loadCVFile($('cvFile').files[0]);$('cvFile').value='';};const dz=$('dropZone');dz.ondragover=e=>{e.preventDefault();dz.classList.add('dragging');};dz.ondragleave=()=>dz.classList.remove('dragging');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('dragging');loadCVFile(e.dataTransfer.files[0]);};$('closeEditor').onclick=()=>$('editorPanel').hidden=true;
 
 $('applyImport').onclick=()=>{const value=$('importEditor').value.trim();if(!value){$('importStatus').textContent='Enter CV content first.';return;}const before=imported;imported=value;syncImport();render();offerUndo('Imported CV applied.',()=>{imported=before;syncImport();render();saveStatus();});};
@@ -112,13 +146,13 @@ let saveToastTimer;
 function closeSaveToast(){clearTimeout(saveToastTimer);$('saveToast').hidden=true;}
 function showSaveToast(ok){clearTimeout(saveToastTimer);const title=ok?'CV is Saved':'Unable to save CV';const detail=ok?'Your progress has been saved successfully.':'Browser storage is unavailable or full. Your current changes are still open. Please try again.';$('saveToast').dataset.kind=ok?'success':'error';$('saveToastIcon').textContent=ok?'✓':'!';$('saveToastTitle').textContent=title;$('saveToastDetail').textContent=detail;$('saveToast').hidden=false;$('saveToastLive').textContent=title+'. '+detail;if(ok)saveToastTimer=setTimeout(closeSaveToast,5000);}
 $('saveToastClose').onclick=closeSaveToast;
-function saveDraft(){rememberReasonPreference();const draft={version:1,savedAt:Date.now(),state:snapshot()};try{localStorage.setItem(SAVE_KEY,JSON.stringify(draft));savedDraft=draft;saveStatus();showSaveToast(true);activityRecord("CV saved",true);}catch(e){$('saveStatus').textContent='Unable to save: browser storage unavailable or full.';showSaveToast(false);}}
+function saveDraft(){rememberReasonPreference();const draft={version:1,savedAt:Date.now(),state:snapshot()};try{localStorage.setItem(SAVE_KEY,JSON.stringify(draft));savedDraft=draft;saveStatus();if($('customizer').open)closeCustomizer();showSaveToast(true);activityRecord("CV saved",true);}catch(e){$('saveStatus').textContent='Unable to save: browser storage unavailable or full.';if($('customizer').open)$('status').textContent='Unable to save. Browser storage is unavailable or full.';else showSaveToast(false);}}
 $('save').onclick=saveDraft;
 $('saveCv').onclick=saveDraft;
 $('loadSaved').onclick=()=>{if(!savedDraft)return;const before=snapshot();applyDraft(savedDraft.state);rememberReasonPreference();offerUndo('Saved configuration restored.',()=>{applyDraft(before);rememberReasonPreference();});};
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const d=JSON.parse(raw);if(d?.state?.ratings&&d?.state?.notes){for(const k of ['ch','cu','cf']){if(!(k in d.state.ratings))d.state.ratings[k]=frameworks[k].items.map(()=>null);if(!(k in d.state.notes))d.state.notes[k]=frameworks[k].items.map(()=>'');}}if(validDraft(d)){if(!d.state.edits)d.state.edits=jobs.map(()=>null);d.state.active='cv';if(!('imported' in d.state))d.state.imported=null;savedDraft=d;applyDraft(d.state);}else throw Error('Invalid draft');}saveStatus();}catch(e){$('saveStatus').textContent='Saved draft unavailable. You can try saving again.';$('loadSaved').disabled=true;}
 restoreReasonPreference();syncImport();saveStatus();
-for(const event of ['input','change','click'])document.addEventListener(event,e=>{if(e.target.closest('#save,#loadSaved'))return;saveStatus();});
+for(const event of ['input','change','click'])document.addEventListener(event,e=>{if(e.target.closest('#save,#loadSaved,#mobileNav,#customizeCV,#customizeClose,#moreActions'))return;saveStatus();});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveDraft();}});
 window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue='';}});
 
@@ -136,7 +170,7 @@ function makeCVPDF(){
  const objects=['<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];let kids=[];pages.forEach((p,i)=>{p+=`\nBT /F1 8 Tf 0.4 0.4 0.4 rg 1 0 0 1 ${W-M-35} 24 Tm (${i+1} / ${pages.length}) Tj ET`;let id=objects.length+1;kids.push(`${id} 0 R`);objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${id+1} 0 R >>`,`<< /Length ${p.length} >>\nstream\n${p}\nendstream`);});objects[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;let pdf='%PDF-1.4\n',offsets=[0];objects.forEach((o,i)=>{offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${o}\nendobj\n`;});let x=pdf.length;pdf+=`xref\n0 ${offsets.length}\n0000000000 65535 f \n`+offsets.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;return new Blob([pdf],{type:'application/pdf'});
 }
 $('print').onclick=()=>{$('exportDialog').showModal();};
-$('downloadPDF').onclick=()=>{try{const blob=makeCVPDF(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Muhammad_Firdhaus_CV.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('exportDialog').close();$('exportStatus').textContent='PDF generated. Check your browser downloads.';}catch(e){$('exportStatus').textContent='Unable to generate PDF. Try Print / Save as PDF.';}};
+$('downloadPDF').onclick=()=>{try{const blob=makeCVPDF(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Muhammad_Firdhaus_CV.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('exportDialog').close();exportMessage('PDF generated. Check your browser downloads.');}catch(e){exportMessage('Unable to generate PDF. Try Print / Save as PDF.');}};
 $('browserPrint').onclick=()=>{$('exportDialog').close();window.print();};
 
 
@@ -146,7 +180,11 @@ let aiSource=null;function aiText(){const c=cleanCV();return (c.innerText||c.tex
 const ACTIVITY_KEY='cv-studio-activity-v20', ACTIVITY_LIMIT=30, ACTIVITY_BUDGET=1800000;
 let activityEntries=[], activitySelection=null, activityStorageWarning='', activityNoteTimer=null;
 function activityFingerprint(s){return JSON.stringify(s);}
-function activityCVText(){return [...cleanCV().querySelectorAll('h1,h2,h3,p,li')].map(n=>(n.tagName==='LI'?'• ':'')+(n.innerText||n.textContent||'').trim()).filter(Boolean).join('\n\n');}
+function activityCVText(){
+ const c=cleanCV();
+ c.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));
+ return [...c.querySelectorAll('h1,h2,h3,p,li')].map(n=>(n.tagName==='LI'?'• ':'')+(n.textContent||'').trim()).filter(Boolean).join('\n\n');
+}
 function activityPersist(){
  const next=activityEntries.slice(0,ACTIVITY_LIMIT);
  while(next.length>1&&JSON.stringify(next).length>ACTIVITY_BUDGET)next.pop();
@@ -216,3 +254,130 @@ document.addEventListener('click',e=>{
 });
 window.addEventListener('pagehide',()=>{clearTimeout(activityNoteTimer);activityRecord('Working CV checkpoint');});
 activityInit();
+
+/* V21: These controls change the view only. They never replace CV or note nodes. */
+const mobileLayout = window.matchMedia('(max-width: 850px)');
+const pageScroll = { home: 0, assessment: 0 };
+const customizer = $('customizer');
+const paintButton = $('customizeCV');
+const more = $('moreActions');
+const mobileDestinations = {home: $('homeNav'), assessment: $('assessmentNav')};
+
+function setMoreMenu(open) {
+  more.setAttribute('aria-expanded', String(open && mobileLayout.matches));
+}
+more.addEventListener('click', () => setMoreMenu(more.getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('click', e => {
+  if (!more.contains(e.target)) {
+    const restoring = mobileLayout.matches && $('loadSaved').contains(e.target);
+    setMoreMenu(false);
+    if (restoring) more.focus({preventScroll:true});
+  }
+});
+document.addEventListener('focusin', e => {
+  if (!e.target.closest('.actions')) setMoreMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && more.getAttribute('aria-expanded') === 'true') {
+    setMoreMenu(false);
+    more.focus({preventScroll:true});
+  }
+});
+for (const modal of [$('activityDialog'), $('exportDialog')]) {
+  modal.addEventListener('close', () => {
+    if (mobileLayout.matches) more.focus({preventScroll:true});
+  });
+}
+
+function updatePaintButton() {
+  paintButton.classList.toggle('compact', mobileLayout.matches && window.scrollY > 64);
+}
+function navigateCV(destination) {
+  if (!mobileLayout.matches || !Object.prototype.hasOwnProperty.call(mobileDestinations, destination)) return;
+  setMoreMenu(false);
+  const current = document.body.dataset.view;
+  if (destination !== current) {
+    pageScroll[current] = window.scrollY;
+    document.body.dataset.view = destination;
+    for (const [key, button] of Object.entries(mobileDestinations)) {
+      if (key === destination) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    window.scrollTo(0, pageScroll[destination]);
+  } else {
+    window.scrollTo(0, 0);
+  }
+  updatePaintButton();
+}
+for (const [key, button] of Object.entries(mobileDestinations)) {
+  button.addEventListener('click', () => navigateCV(key));
+}
+function onLayoutChange() {
+  setMoreMenu(false);
+  if (mobileLayout.matches && document.body.dataset.view === 'assessment') {
+    window.scrollTo(0, pageScroll.assessment);
+  }
+  updatePaintButton();
+}
+mobileLayout.addEventListener('change', onLayoutChange);
+window.addEventListener('scroll', updatePaintButton, {passive:true});
+window.addEventListener('pageshow', updatePaintButton);
+updatePaintButton();
+
+function openCustomizer() {
+  if (customizer.open) return;
+  setMoreMenu(false);
+  closeSaveToast();
+  $('drawerUndo').append($('undoPanel'));
+  $('status').textContent = activityStorageWarning ||
+    (imported !== null ? 'Save keeps the applied CV in this browser.' : 'Changes appear in the preview immediately.');
+  paintButton.setAttribute('aria-expanded','true');
+  customizer.showModal();
+  customizer.scrollTop = 0;
+  $('drawerBody').scrollTop = 0;
+  $('customizeClose').focus({preventScroll:true});
+}
+function closeCustomizer() {
+  if (customizer.open) customizer.close();
+}
+paintButton.addEventListener('click', openCustomizer);
+$('customizeClose').addEventListener('click', closeCustomizer);
+let editAfterClose = false;
+$('editImported').addEventListener('click', () => {
+  editAfterClose = true;
+  closeCustomizer();
+});
+customizer.addEventListener('close', () => {
+  if (customizer.open) return;
+  $('normalUndo').append($('undoPanel'));
+  paintButton.setAttribute('aria-expanded','false');
+  $('copyFallback')?.remove();
+  if (editAfterClose) {
+    editAfterClose = false;
+    if (mobileLayout.matches && document.body.dataset.view !== 'home') navigateCV('home');
+    $('editorPanel').hidden = false;
+    $('importEditor').focus({preventScroll:true});
+    $('editorPanel').scrollIntoView({block:'start'});
+  } else {
+    const target = mobileLayout.matches && document.body.dataset.view === 'assessment' ? $('assessmentNav') : paintButton;
+    target.focus({preventScroll:true});
+  }
+});
+// Only a press that both starts and ends on the backdrop closes the sheet.
+function outsideCustomizer(event) {
+  if (event.target !== customizer) return false;
+  const r = customizer.getBoundingClientRect();
+  return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+}
+let beganOutside = false;
+customizer.addEventListener('pointerdown', event => { beganOutside = outsideCustomizer(event); });
+customizer.addEventListener('click', event => {
+  if (beganOutside && outsideCustomizer(event)) closeCustomizer();
+  beganOutside = false;
+});
+let exportTimer;
+function exportMessage(message) {
+  clearTimeout(exportTimer);
+  $('exportStatus').textContent = message;
+  exportTimer = setTimeout(() => { $('exportStatus').textContent = ''; }, 5000);
+}
