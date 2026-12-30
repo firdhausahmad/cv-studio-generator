@@ -1,0 +1,16 @@
+# Local secrets / configuration
+.env
+.env.*
+!.env.example
+.vercel/
+# Local tooling and OS files
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+# Private drafts, uploads and exports (do not commit these)
+private/
+uploads/
+exports/
+*.pdf
+*.docx
