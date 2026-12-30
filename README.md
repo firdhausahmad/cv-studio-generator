@@ -1,105 +1,69 @@
-# CV Studio — Version 20
+# CV Studio V22 · Hybrid edition
 
-A responsive executive CV generator with live preview, configurable employment history, rule-based CV content assessments and restorable activity checkpoints. Built with vanilla HTML, CSS and JavaScript.
+Build an executive CV, review its content, save local checkpoints and export a PDF. This hybrid edition includes the separated application, a matching single HTML file in `standalone/` and a script to rebuild it.
 
-> **Private portfolio version:** The original CV is embedded in the source, including personal contact and career information. Use a private repository and local or access-controlled hosting until you intentionally replace the sample with fictional or approved public data. A private GitHub repository does not automatically make a deployed website private.
+**Upgrading an existing repository?** Follow the [GitHub update guide](docs/DEPLOYMENT.md). The root `index.html` is the website entry point.
 
-## Two ways to use the same project
+> **Check privacy before uploading.** This copy includes personal contact details and employment history. Anyone with access to the deployed application can read its frontend files. Check the repository and deployment access settings before committing. Use fictional data for a public demo.
 
-| Format | Entry point | Best for |
-|---|---|---|
-| All-in-one HTML | `standalone/CV_Generator_V20.html` | Quick review, sharing privately, opening a single file |
-| Separated source | `index.html` | GitHub, VS Code, maintenance and deployment |
+## Quick start
 
-Both contain the same V20 application. The separated source is the recommended development version. No framework, package install or compilation is required.
+1. Extract the project with its folder structure intact.
+2. Open `index.html` using VS Code Live Server, or run `python -m http.server 8000 --bind 127.0.0.1` from the project folder and visit <http://127.0.0.1:8000/>.
+3. Use **Customize Your CV** to choose a format, select featured roles and manage reasons for leaving. Save to store the applied draft in the current browser.
 
-## Features
+For a one-file review, open `standalone/CV_Generator_V22.html` directly in your browser.
 
-- Executive, comprehensive and HR screening CV formats; featured companies and employment-history summary options.
-- Editable professional experience with suggestions based on Heuristic Evaluation, UX Laws and FIRST Principles.
-- Optional reasons for leaving including VSS, MSS, retrenchment and new opportunities.
-- Editable CV upload (TXT, MD, PDF, DOCX), subject to extraction limitations.
-- Live CV preview and three automated, rule-based content assessment summaries.
-- Save, restore saved, 30-second Undo and activity history with preview and restore (up to 30 checkpoints).
-- Selectable-text PDF export and browser Print / Save as PDF.
-- Optional AI-review interface requiring a separately configured server endpoint.
+## Project files
 
-## Repository structure
+    index.html
+    css/styles.css
+    js/app.js
+    standalone/CV_Generator_V22.html
+    scripts/build_standalone.py
+    .gitignore
+    README.md
+    docs/ARCHITECTURE.md
+    docs/DEPLOYMENT.md
+    docs/TESTING.md
 
-```text
-cv-generator-v20-hybrid/
-├── index.html                   # Main application entry
-├── css/
-│   └── styles.css                # Responsive layout, navy theme, print styles
-├── js/
-│   └── app.js                    # CV data, engine, assessment, PDF, history
-├── standalone/
-│   └── CV_Generator_V20.html     # Complete one-file review copy
-├── docs/
-│   ├── ARCHITECTURE.md           # Data flow, storage and design rationale
-│   ├── DEPLOYMENT.md             # GitHub and Vercel instructions
-│   └── TESTING.md                # QA checklist and validation status
-├── scripts/
-│   └── build_standalone.py       # Regenerate/check single-file copy
-├── .gitignore
-└── README.md
-```
+## What changed in V22
 
-## Run locally
+On screens up to 850 CSS pixels wide, the CV Studio header stays at the top while you scroll through **Home** or **Assessment**. Save and the **…** menu remain available. The fixed bottom navigation stays in place. Wider screens keep the original scrolling header. The header and navigation are hidden when printing the CV.
 
-**Quick review:** open the standalone HTML in a modern browser.
+## Using the editor
 
-**Recommended for development and dependable browser storage:** open this folder in VS Code, then use Live Server on the root `index.html`, or start a local HTTP server:
+The floating paintbrush opens the customization panel. At widths up to 850 CSS pixels the panel slides up from the bottom. **Home** contains the CV uploader and preview. **Assessment** contains Heuristic Evaluation, UX Laws Assessment, FIRST Principles, evaluator notes and the report download. The top **…** menu provides access to Restore saved, Activity log and PDF export on small screens.
+
+On larger screens, the assessment appears beside the preview. Use the paintbrush to open the right-side panel. After applying an upload, the panel provides a shortcut to the imported text editor.
+
+## Drafts and activity history
+
+V22 retains the V20 and V21 storage keys for the saved draft, the reason visibility preference and the activity log. Use the same browser profile and origin (scheme, domain and port) for continuity. A preview deployment with its own URL will have separate storage. Save or export important work before switching URLs or clearing browser data.
+
+The activity log retains up to 30 local checkpoints, subject to available browser storage. Applied edits are included. Unapplied text and AI responses are excluded. Restoring a checkpoint preserves the prior working version. Use Undo within 30 seconds or select another checkpoint.
+
+## Development
+
+Edit the page in `index.html`, styles in `css/styles.css` and application logic and default CV data in `js/app.js`. The site runs as static files. Node.js is optional for checking syntax with `node --check js/app.js`.
+
+After changes, regenerate the all-in-one file from the repository root and check it matches the split files.
 
 ```bash
-python -m http.server 8000
+python scripts/build_standalone.py
+python scripts/build_standalone.py --check
 ```
 
-Open http://localhost:8000/ for the separated version, or http://localhost:8000/standalone/CV_Generator_V20.html for the one-file version.
+Commit the regenerated copy alongside your changes.
 
-Browser storage is scoped to the website origin (scheme, hostname, port) and browser profile. Use a consistent local URL or deployed domain. Local-file storage behavior can vary across browsers. Clearing browser data or moving to a different origin will not carry your checkpoints automatically.
+## Service dependencies
 
-## Developer workflow
+The rule-based scores provide editorial suggestions. PDF and DOCX import require a network connection to load the extraction libraries. Scanned documents may require OCR. For multilingual text, browser printing can preserve more characters than the built-in PDF writer.
 
-1. Edit the root HTML, CSS or JavaScript.
-2. Run the relevant scenarios in [Testing](docs/TESTING.md).
-3. Regenerate the all-in-one review file:
+Optional AI review requires a separately configured `POST /api/assess` backend. This package includes only the client. Keep server credentials out of frontend code and Git history.
 
-   ```bash
-   python scripts/build_standalone.py
-   ```
+## More information
 
-4. Verify both variants match:
-
-   ```bash
-   python scripts/build_standalone.py --check
-   node --check js/app.js
-   ```
-
-5. Commit both the separated source and regenerated standalone file.
-
-Python and Node are optional development tools; neither is needed to run the static site.
-
-## GitHub and Vercel
-
-Recommended repository name: `cv-studio-generator`.
-
-Suggested description: Executive CV generator with live assessment, editable experience, version history and PDF export using vanilla HTML, CSS and JavaScript.
-
-Upload the extracted files and directories to the repository root. The root `index.html` is the preferred deployment entry point. Read the [deployment instructions](docs/DEPLOYMENT.md) for new and existing repositories and static hosting settings.
-
-## AI, privacy and limitations
-
-Local CV assessment works without an AI service. The existing optional review sends CV text and target-role information only after user consent, to `POST /api/assess`. This package is the frontend only; the server endpoint is not included. Do not place an OpenAI API key in HTML, JavaScript, GitHub or client-visible environment variables. A public AI service requires a server-side integration with abuse controls, privacy disclosures, consent, and cost limits.
-
-PDF and DOCX extraction uses remotely loaded libraries; those import formats need network access. Scanned PDFs may require OCR. The built-in PDF download uses a limited character encoding; use browser print for richer Unicode and formatting. Browser storage holds the CV contents and assessment notes, not cloud backups. History does not capture unsubmitted editor text or AI results.
-
-The three assessment scores are editorial heuristics, not validated usability testing, ATS screening or an employment decision.
-
-## Documentation
-
-- [Architecture and UX design](docs/ARCHITECTURE.md)
-- [GitHub / Vercel deployment](docs/DEPLOYMENT.md)
-- [QA and functional testing](docs/TESTING.md)
-
-Version 20 is a personal CV prototype. No license has been assigned; decide on a license and anonymise content before making it publicly reusable.
+- [GitHub update and Vercel deployment](docs/DEPLOYMENT.md)
+- [Architecture and UX](docs/ARCHITECTURE.md)
+- [QA checklist](docs/TESTING.md)
