@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>CV Studio — V22</title>
+  <style>/* CV Studio — shared tokens */
+:root {
+  --navy:#153b63;
+  --ink:#142b43;
+  --soft:#536981;
+  --line:#dbe4ed;
+  --blue:#1d568f;
+  --mint:#17836c;
+  --safe:env(safe-area-inset-bottom,0px);
+  --bar:0px;
+  --bottom:calc(var(--bar) + var(--safe));
+  --rail:clamp(310px,30vw,372px);
+  --wrap:1200px;
+  --pad:clamp(20px,4vw,64px);
+  --lift:0 3px 12px rgb(23 56 93 / .04);
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{scroll-padding:16px 0 calc(100px + var(--bottom))}
+body{margin:0;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f2f5f9}
+h1,h2,h3,h4,p{margin:0}
+h2{font-size:19px;line-height:1.35;letter-spacing:-.38px}
+h3{font-size:16px;line-height:1.4}
+small,.muted{color:var(--soft)}
+label{display:block}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,textarea{border:1px solid #cbd7e2;border-radius:9px;background:#fff}
+button,select,summary,input[type=checkbox]{cursor:pointer}
+button{min-height:42px;padding:9px 15px;font-weight:600;line-height:1.3;transition:background .16s,border-color .16s,box-shadow .16s}
+button:disabled{cursor:default;opacity:.48}
+button.primary{background:var(--navy);border-color:var(--navy);color:white}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible,div[tabindex]:focus-visible{outline:3px solid #4795db;outline-offset:3px}
+.icon{width:19px;height:19px;display:block;flex-shrink:0}
+.actions button,#chooseCV,.drawerFoot button,.toolbar,.identity,.brandLine,.actions,#otherActions,.topbar,.previewhead,.previewhead h2,.metricLine,.drawerTop,.drawerTop h2,#assessmentTitle{display:flex;align-items:center}
+.actions button,#chooseCV,.drawerFoot button{justify-content:center;gap:8px}
+.toolbar{gap:8px;flex-wrap:wrap}
+input[type=checkbox]{width:18px;height:18px;margin:0 9px 0 0;accent-color:var(--navy);vertical-align:middle;flex-shrink:0}
+textarea{display:block;width:100%;padding:10px;resize:vertical;line-height:1.5}
+select{width:100%;min-width:0;max-width:100%;display:block;min-height:45px;padding:9px 10px;font-weight:400}
+fieldset{min-width:0;margin:0;padding:0;border:none}
+.srOnly{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0!important}
+.wrapper{width:min(var(--wrap),calc(100% - var(--pad) * 2));margin-inline:auto}
+.appHeader{background:white;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.topbar{min-height:82px;justify-content:space-between;gap:16px;padding-block:14px}
+.identity{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;min-width:0}
+.logomark{grid-row:1 / 3;display:grid;place-items:center;width:44px;height:44px;background:var(--navy);color:white;border-radius:12px}
+.logomark .icon{width:26px;height:26px}
+.brandLine{gap:8px}
+.brandLine h1{font-size:22px;line-height:1.16;letter-spacing:-.75px}
+.version{color:var(--soft);font-weight:600;font-size:12px}
+#saveStatus{grid-column:2;font-size:12px;color:var(--soft);margin-top:2px}
+.actions,#otherActions{gap:10px}
+.actions{position:relative;flex-shrink:0}
+.actions button{font-size:14px}
+#moreActions,#mobileNav{display:none}
+#save{padding-inline:20px}
+#activityOpen,#loadSaved{border-color:transparent;background:transparent;color:var(--navy)}
+#saveToast{z-index:1100}
+.studio{padding-top:26px;padding-bottom:calc(110px + var(--bottom))}
+#uploadSection{margin:0 0 26px}
+#dropZone{
+  position:relative;isolation:isolate;background:linear-gradient(106deg,#102f51,#184978 100%);
+  border-radius:17px;overflow:hidden;padding:11px;color:#fff;
+}
+#dropZone:before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:repeating-radial-gradient(ellipse 55% 170% at 100% 185%,transparent 0 16px,rgba(181,220,255,.12) 17px,transparent 18px 28px);
+  mask-image:linear-gradient(to right,transparent 28%,#000 90%);
+}
+.dropInner{display:flex;gap:22px;position:relative;align-items:center;border:1px dashed #8faeca;border-radius:11px;padding:28px 32px;min-height:147px}
+#dropZone.dragging{background:#215989}
+#dropZone.dragging .dropInner{border-color:#fff;background:#ffffff12}
+.uploadGlyph{width:62px;height:62px;flex:0 0 auto;display:grid;place-items:center;background:rgb(255 255 255 / .095);border:1px solid #ffffff3d;border-radius:18px}
+.uploadGlyph .icon{width:34px;height:34px;stroke-width:1.55}
+.uploadCopy{flex:1;min-width:0}
+.uploadCopy h2{font-size:25px;letter-spacing:-.65px;line-height:1.23}
+#uploadHelp{margin-top:5px;color:#e0edf9}
+#uploadHelp span{display:block}
+#uploadHelp span:last-child{font-size:12px;margin-top:3px;color:#c9ddef}
+#chooseCV{background:white;color:var(--navy);border:0;font-size:15px;padding:14px 21px;min-height:48px;box-shadow:0 2px 4px #061d381a}
+#chooseCV:focus-visible{outline-color:white}
+#editorPanel{padding:20px;background:white;border-radius:14px;border:1px solid var(--line);margin-top:14px}
+#editorPanel label{font-size:16px;font-weight:650}
+#editorPanel textarea{min-height:235px;margin:12px 0}
+#importStatus{margin-top:10px;overflow-wrap:anywhere}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);align-items:start;gap:clamp(18px,2.2vw,30px)}
+#cvPreview,#cvAssessment{min-width:0}
+.previewhead{justify-content:space-between;gap:8px 16px;margin-bottom:14px;flex-wrap:wrap}
+.previewhead h2{gap:10px}
+.liveMark{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #def0eb;margin-left:4px}
+#count{font-size:13px}
+
+/* Document typography and V20 dialogs */
+.paper{background:white;color:#20252a;max-width:794px;margin:auto;padding:44px 50px;box-shadow:0 3px 20px #15283b15;font:14px/1.48 Arial,sans-serif;overflow-wrap:anywhere}.paper h1{font-size:25px;line-height:1.2;letter-spacing:-.4px;color:#142b40}.paper .subtitle{font-size:15px;margin:6px 0}.contact{font-size:12px;color:#424c55}.paper h2{font-size:16px;color:#142b40;border-bottom:1px solid #b8c4cf;padding-bottom:5px;margin:19px 0 10px;break-after:avoid}.paper h3{font-size:14px;line-height:1.35}.job{margin:0 0 18px;break-inside:avoid}.job .meta{font-size:12px;color:#4d5964;margin:3px 0}.job ul{margin:5px 0 0;padding-left:17px}.job li{margin:3px 0}.job.compact{margin-bottom:10px}.reason{font-size:12px;margin-top:5px}.skills p,.education p{margin:4px 0}.notice{font-size:12px;margin:12px 0;color:#607185}.paper a{color:inherit;text-decoration:none}.paper .summary{margin-bottom:8px}@page{size:A4;margin:15mm 17mm}@media print{body,main{display:block;background:white;margin:0;padding:0;max-width:none}header,aside,.previewhead{display:none!important}.paper{max-width:none;box-shadow:none;padding:0;margin:0;font-size:10pt;line-height:1.35}.paper h1{font-size:19pt}.paper h2{font-size:12pt;margin:12pt 0 6pt}.paper h3{font-size:10.5pt}.paper .subtitle{font-size:11pt}.paper .contact,.job .meta,.reason{font-size:9pt}.job{margin-bottom:11pt}.job.compact{margin-bottom:6pt}.job li{margin:2pt 0}.paper h2{break-after:avoid}.education,.skills{break-inside:avoid}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px;background:white;border-bottom:1px solid #dbe1e8}.tabs button[aria-selected=true]{background:#173e65;color:white}.assessment{max-width:1100px;margin:24px auto;padding:0 20px}.scoregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}.metric,.auditrow,.auditintro{background:white;border:1px solid #dbe1e8;border-radius:10px;padding:18px}.metric strong{display:block;font-size:30px}.track{height:7px;background:#e2e7ed;border-radius:8px;overflow:hidden;margin-top:10px}.track span{display:block;height:100%;background:#25836c}.auditrow{margin:10px 0;display:grid;grid-template-columns:1fr 150px;gap:12px}.auditrow h3{font-size:15px}.auditrow p{margin:5px 0}.auditrow select{width:100%}.auditrow textarea{width:100%;font:inherit;border:1px solid #bfcbd7;border-radius:6px;padding:8px;min-height:55px}.auditrow .notes{grid-column:1/-1}.auditintro p{margin:8px 0}.auditactions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}@media(max-width:600px){.auditrow{grid-template-columns:1fr}.tabs{padding:10px}.tabs button{flex:1}}@media print{.tabs,.assessment{display:none!important}main[hidden]{display:block!important}}
+#undoPanel{position:fixed;bottom:20px;right:20px;z-index:1000;width:min(420px,calc(100% - 40px));background:#173e65;color:white;border-radius:12px;padding:16px;box-shadow:0 8px 30px #0003}#undoPanel .undoRow{display:flex;align-items:center;gap:12px;justify-content:space-between}#undoPanel button{color:#173e65;min-height:44px}#undoPanel small{color:#e4edf5}#undoTrack{height:4px;background:#ffffff40;margin-top:12px;border-radius:4px;overflow:hidden}#undoBar{height:100%;background:white;width:100%}@media print{#undoPanel{display:none!important}body.undo-open{padding-bottom:0}}
+#saveToast{position:fixed;top:90px;right:20px;z-index:1100;width:min(390px,calc(100% - 40px));display:flex;align-items:flex-start;gap:12px;background:#fff;border:1px solid #b9d9c8;border-left:4px solid #25836c;border-radius:10px;padding:16px;box-shadow:0 8px 30px #17283a26}#saveToast[data-kind=error]{border-color:#e6b9b9;border-left-color:#b42318}#saveToast .toastIcon{font-size:22px;color:#16734e;line-height:1.3}#saveToast[data-kind=error] .toastIcon{color:#b42318}#saveToast .toastBody{flex:1;min-width:0}#saveToast strong{font-size:15px}#saveToast p{font-size:13px;color:#4d5964;margin-top:4px}#saveToast button{min-width:44px;min-height:44px;padding:0;border:0;background:transparent;font-size:22px;line-height:1}#saveToastLive{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media print{#saveToast,#saveToastLive{display:none!important}}
+.suggestBtn{margin-top:8px;font-size:12px;min-height:36px}.suggestPanel{margin-top:10px;padding:12px;background:#f4f7fa;border:1px solid #d5dfe9;border-radius:8px}.suggestPanel h4{margin:8px 0 4px}.suggestPanel p{font-size:12px;margin:4px 0 10px}.suggestPanel textarea{width:100%;min-height:100px;font:inherit;box-sizing:border-box}.suggestPanel .toolbar{margin-top:8px;flex-wrap:wrap}.suggestPanel .muted{font-size:12px}@media print{.suggestBtn,.suggestPanel{display:none!important}}
+dialog{border:1px solid #dbe1e8;border-radius:12px;padding:24px;max-width:420px;width:calc(100% - 32px)}dialog::backdrop{background:#17283a66}dialog p{margin:12px 0} @media print{dialog,#exportStatus{display:none!important}}.cv-actions{display:grid;gap:10px;margin-top:16px}.cv-actions>button{width:100%;min-height:44px}.cv-secondary-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cv-secondary-actions button{min-height:44px;padding:8px 6px}.cv-actions button.primary:hover{background:#102f50}@media(max-width:350px){.cv-secondary-actions{grid-template-columns:1fr}}
+#activityDialog{width:min(1100px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;color:#17283a;overflow:auto}
+.historyTop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid #dbe1e8}.historyTop h2{font-size:22px}.historyTop p{margin:5px 0 0;color:#607185}.historyTop button{min-height:44px;flex-shrink:0}
+.historyBody{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr);min-height:360px}.historyList{border-right:1px solid #dbe1e8;padding:16px;background:#f4f7fa;max-height:65vh;overflow:auto}.historyList h3{font-size:13px;margin:0 0 10px}.historyItem{display:block;width:100%;text-align:left;margin-bottom:8px;padding:12px;background:#fff;font-weight:normal}.historyItem strong,.historyItem small{display:block;overflow-wrap:anywhere}.historyItem strong{font-size:14px}.historyItem small{margin-top:4px}.historyItem[aria-pressed=true]{border-color:#173e65;box-shadow:inset 3px 0 #173e65;background:#eaf1f8}.historyItem[aria-pressed=true] strong{color:#173e65}.historyPreview{padding:20px 24px;min-width:0}.historyPreview h3{font-size:18px}.historyPreview p{margin:8px 0}.historyMeta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#607185;margin:12px 0}.historyCV{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #dbe1e8;background:#f8fafc;border-radius:8px;padding:16px;max-height:36vh;overflow:auto;font:13px/1.6 Arial,sans-serif;margin:12px 0}.historyFooter{border-top:1px solid #dbe1e8;padding:12px 24px;color:#607185;font-size:12px}.historyFooter p{margin:0}.historyPreview button{min-height:44px}.historyPreview button:disabled{opacity:.5;cursor:default}#historyStatus{font-weight:bold;color:#9a3412}
+@media(max-width:700px){.historyBody{grid-template-columns:1fr}.historyList{border-right:0;border-bottom:1px solid #dbe1e8;max-height:28vh}.historyTop,.historyPreview,.historyFooter{padding:16px}.historyCV{max-height:32vh}}
+/* CV, score cards and desktop rail */
+@media screen {
+  #cv{border:1px solid var(--line);border-radius:14px;box-shadow:var(--lift);max-width:none;margin:0;padding:clamp(28px,3.8vw,55px);line-height:1.55}
+  #cv h1{font-size:clamp(24px,2.1vw,30px);color:#122e4c;letter-spacing:-.7px}
+  #cv h2{color:var(--navy);margin-top:24px;border-color:#ccd7e0;padding-bottom:7px}
+  #cv .subtitle{font-size:17px;color:#315472;font-weight:500}
+  #cv .contact{font-size:13px;line-height:1.65}
+  #cv h2{letter-spacing:normal}
+  #cv .job{margin-bottom:25px}
+  #cv .job.compact{margin-bottom:18px}
+  #cv .job h3{font-size:15px}
+  #cv .job .meta{font-size:13px;line-height:1.5;margin-block:4px 7px}
+  #cv .job li{margin-bottom:5px}
+  .suggestBtn{color:var(--blue);border-color:var(--line);background:#f7faff}
+  .suggestPanel{font-family:inherit}
+  #cvAssessment{position:sticky;top:18px;max-height:calc(100vh - 115px - var(--safe));max-height:calc(100dvh - 115px - var(--safe));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c6d4e0 transparent;background:#fff;border:1px solid var(--line);box-shadow:var(--lift);border-radius:15px;padding:21px}
+}
+#assessmentTitle{gap:9px;font-size:18px;color:var(--ink)}
+#assessmentTitle .icon{color:var(--navy);width:23px;height:23px}
+#cvAssessment>.muted,.aiPanel .muted{margin-top:7px;font-size:13px;line-height:1.55}
+#cvAssessment .rhsMetric{padding:17px 0;margin:0;border-bottom:1px solid var(--line)}
+.metricLine{justify-content:space-between;gap:10px}
+.rhsMetric h3{font-size:15px;letter-spacing:-.22px}
+.rhsScore{font-size:22px;line-height:1.35;color:var(--navy);white-space:nowrap;letter-spacing:-.6px}
+.rhsMetric small{display:block;margin:3px 0 9px;font-size:12px}
+.rhsMetric .track{height:6px;margin-top:0;background:#e8eef4;overflow:hidden;border-radius:10px}
+.rhsMetric .track span{display:block;height:100%;background:var(--mint);border-radius:10px}
+.rhsMetric summary{display:flex;justify-content:space-between;align-items:center;gap:6px;list-style:none;font-size:13px;color:var(--blue);font-weight:600;margin:6px 0 -8px;min-height:36px;padding:5px 0}
+.rhsMetric summary::-webkit-details-marker{display:none}
+.rhsMetric summary .icon{width:17px;height:17px}
+.rhsMetric details[open] summary .icon{transform:rotate(180deg)}
+.rhsMetric details[open] summary{margin-bottom:6px}
+.rhsCriterion{border-top:1px solid var(--line);font-size:13px;padding:14px 0;overflow-wrap:anywhere}
+.rhsCriterion p{margin:5px 0}
+.rhsCriterion label,.aiPanel label{margin:10px 0 5px}
+.rhsCriterion textarea{min-height:64px}
+.aiPanel{padding-top:18px;overflow-wrap:anywhere;font-size:13px}
+.aiPanel textarea{min-height:80px}
+.aiPanel label:has(input){display:flex;align-items:flex-start}
+.aiPanel input{margin-top:2px}
+.aiPanel button,.rhsActions button{width:100%;font-size:14px;min-height:44px}
+.aiPanel button{margin-top:8px}
+.aiPanel summary{font-weight:600;color:var(--navy);margin-top:12px}
+.rhsActions{display:grid;gap:9px;border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+#rhsStatus:empty,#aiStatus:empty{display:none}
+#exportStatus:empty{display:none}
+#exportStatus{position:fixed;bottom:calc(20px + var(--bottom));left:20px;max-width:calc(100% - 40px);padding:10px 14px;background:white;box-shadow:0 5px 24px #102a4533;border-radius:10px;z-index:1010}
+#exportDialog h2{color:var(--ink)}
+#exportDialog{color:var(--ink)}
+#activityDialog p{overflow-wrap:anywhere}
+#activityDialog .historyItem{line-height:1.4}
+#activityDialog .historyCV{font-size:14px}
+/* Floating control and native dialog */
+#customizeCV{
+  position:fixed;z-index:50;right:max(var(--pad),calc((100% - var(--wrap))/2));
+  bottom:calc(24px + var(--bottom));display:flex;align-items:center;justify-content:center;gap:10px;
+  min-height:54px;padding:13px 22px;border-radius:40px;border:1px solid #ffffff30;
+  font-size:15px;font-weight:650;box-shadow:0 6px 20px #102f5133,0 2px 4px #102f5124;
+  transition:background .16s,transform .16s,box-shadow .16s
+}
+#customizeCV .icon{width:24px;height:24px;stroke-width:1.8}
+#customizeCV:active{transform:scale(.97)}
+#customizer{
+  margin:0 0 0 auto;position:fixed;inset:0;width:min(408px,100%);max-width:none;
+  height:100vh;height:100dvh;max-height:100%;padding:0;border:0;border-radius:0;
+  background:white;box-shadow:-8px 0 45px #0f284029;color:var(--ink);
+}
+#customizer:not([open]){display:none}
+#customizer[open]{display:flex;flex-direction:column;overflow:hidden;animation:drawerIn .2s ease-out}
+#customizer::backdrop{background:rgb(10 29 49 / .34)}
+html:has(dialog[open]){overflow:hidden}
+.drawerTop,.drawerFoot{flex-shrink:0;background:#fff;padding:18px 22px}
+.drawerTop{justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-block:14px}
+.drawerTop h2{gap:10px;font-size:19px;color:var(--navy)}
+.drawerTop h2 .icon{width:23px;height:23px}
+#customizeClose{min-height:42px;min-width:42px;padding:8px;border:0;background:#f2f5f8;border-radius:50%}
+#customizeClose .icon{width:22px;height:22px}
+.drawerBody{flex:1 1 auto;min-height:0;padding:20px 22px 4px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#originalControls>label,legend{font-size:14px;font-weight:600}
+#originalControls>select{margin:6px 0 18px}
+#originalControls label:has(input){display:flex;align-items:center;line-height:1.45}
+#originalControls>label:has(input){min-height:38px;font-weight:500}
+#originalControls fieldset{margin-top:20px}
+legend{padding:0 0 10px;font-size:15px}
+.field{border-top:1px solid #e4eaf0;padding:13px 0}
+.field label,.field input,#originalControls>label:has(input){cursor:pointer}
+.field label{font-weight:550}
+.field small{display:block;margin-left:27px;margin-top:2px;font-size:12px}
+.field select{margin-top:9px;font-size:14px;text-overflow:ellipsis}
+.drawerFoot .cv-actions{margin-top:0}
+.drawerFoot #status{margin-top:0}
+#drawerUndo p{margin:0}
+.drawerFoot{padding:12px 22px calc(18px + var(--safe));border-top:1px solid var(--line);box-shadow:0 -4px 12px #172b4110}
+#status{margin-bottom:10px;font-size:13px;line-height:1.4;color:var(--soft)}
+.drawerFoot .cv-actions button{min-height:44px}
+.cv-secondary-actions button{font-size:13px}
+#reset[hidden]+button{grid-column:1/-1}
+#importControls p{margin:6px 0 14px;color:var(--soft)}
+#copyFallback{min-height:130px;margin:0 0 16px}
+#drawerUndo #undoPanel{position:static;width:100%;max-width:none;padding:10px 12px;box-shadow:none;margin-bottom:10px;font-size:13px}
+#normalUndo #undoPanel{bottom:calc(94px + var(--bottom));right:max(var(--pad),calc((100% - var(--wrap))/2))}
+body.undo-open .studio{padding-bottom:calc(235px + var(--bottom))}
+@keyframes drawerIn{from{transform:translateX(45px);opacity:.7}to{transform:translateX(0);opacity:1}}
+@keyframes sheetIn{from{transform:translateY(45px);opacity:.7}to{transform:translateY(0);opacity:1}}
+@media (hover:hover){
+  button:hover:not(:disabled){border-color:#99b2cd;background:#f2f7fc}
+  button.primary:hover:not(:disabled),#customizeCV:hover{background:#102f50;border-color:#102f50}
+  #customizeCV:hover{box-shadow:0 7px 24px #10345744;transform:translateY(-2px)}
+  #activityOpen:hover,#loadSaved:hover:not(:disabled),#chooseCV:hover{background:#eaf2fa}
+  summary:hover{color:var(--navy)}
+}
+@media screen and (max-width:1040px){
+  :root{--pad:22px}
+  .actions,#otherActions{gap:5px}
+  .actions button{font-size:13px;padding-inline:10px}
+  #save{padding-inline:15px}
+  #cvAssessment{padding:17px}
+  .dropInner{padding-inline:24px;gap:18px}
+  #assessmentTitle{font-size:17px}
+}
+/* Home and Assessment share their existing DOM and form state. */
+@media screen and (max-width:850px){
+  :root{
+    --bar:68px;
+    --pad:16px;
+    --mobile-header-height:calc(71px + env(safe-area-inset-top,0px));
+    scroll-padding-top:calc(var(--mobile-header-height) + 12px);
+  }
+  /* Keep the existing toolbar in flow on both Home and Assessment. */
+  .appHeader{
+    position:-webkit-sticky;
+    position:sticky;
+    top:0;
+    z-index:1200;
+    box-shadow:0 3px 10px rgb(15 44 76 / .06);
+  }
+  .appHeader .topbar{
+    padding-left:max(0px,calc(env(safe-area-inset-left,0px) - var(--pad)));
+    padding-right:max(0px,calc(env(safe-area-inset-right,0px) - var(--pad)));
+  }
+  #saveToast{top:calc(var(--mobile-header-height) + 8px)}
+  #otherActions{
+    max-height:calc(100vh - var(--mobile-header-height) - var(--bottom) - 12px);
+    max-height:calc(100dvh - var(--mobile-header-height) - var(--bottom) - 12px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .wrapper{max-width:690px}
+  .topbar{min-height:70px;padding-block:12px;gap:6px}
+  .identity{column-gap:9px}
+  .brandLine{gap:6px}
+  .brandLine h1{font-size:19px;letter-spacing:-.5px}
+  .version{font-size:11px}
+  .logomark{width:37px;height:37px;border-radius:10px}
+  .logomark .icon{width:22px;height:22px}
+  #saveStatus{font-size:11px;line-height:1.3;max-width:100%}
+  #save{min-height:42px;font-size:14px;gap:6px;padding-inline:13px}
+  .actions{gap:7px}
+  #moreActions{display:flex;width:42px;min-height:42px;padding:0}
+  #moreActions .icon{width:22px;height:22px}
+  #otherActions{display:none;position:absolute;z-index:120;top:calc(100% + 9px);right:0;min-width:210px;max-width:85vw;padding:6px;gap:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #09294624}
+  #moreActions[aria-expanded="true"]+#otherActions{display:grid}
+  #otherActions button{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:46px;font-size:14px;border:0;padding:11px 12px}
+  #print{color:var(--navy)}
+  .studio{padding-top:18px}
+  #workspace{display:block}
+  body[data-view="home"] #cvAssessment,
+  body[data-view="assessment"] :is(#uploadSection,#cvPreview,#customizeCV){display:none}
+  body[data-view="assessment"] .studio{padding-bottom:calc(24px + var(--bottom))}
+  body[data-view="assessment"].undo-open .studio{padding-bottom:calc(150px + var(--bottom))}
+  #cvAssessment{position:static;max-height:none;overflow:visible;padding:20px}
+  #assessmentTitle{font-size:19px}
+  #cvAssessment>.muted,.aiPanel .muted,.rhsCriterion{font-size:14px}
+  .rhsMetric h3{font-size:16px}
+  .rhsMetric summary{min-height:44px;font-size:14px}
+  .rhsMetric small{font-size:13px}
+  .rhsScore{font-size:24px}
+  #cvAssessment .rhsMetric{padding-block:19px}
+  .aiPanel{font-size:14px}
+  .aiPanel label:has(input){line-height:1.5}
+  #mobileNav{
+    position:fixed;display:grid;grid-template-columns:1fr 1fr;inset:auto 0 0;z-index:60;
+    padding:0 max(12px,env(safe-area-inset-right)) var(--safe) max(12px,env(safe-area-inset-left));
+    background:white;box-shadow:0 -4px 20px #18273609,inset 0 1px 0 var(--line);
+  }
+  #mobileNav button{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:var(--bar);color:#5b6c80;background:none;border:none;border-radius:0;font-size:12px;font-weight:550;padding:8px 6px 6px}
+  #mobileNav .icon{width:23px;height:23px;stroke-width:1.8}
+  #mobileNav button[aria-current]{font-weight:700;color:var(--navy)}
+  #mobileNav button[aria-current] .icon{fill:#dfedfc;stroke-width:2.1}
+  #mobileNav button[aria-current]::before{content:"";position:absolute;top:0;width:42px;height:3px;border-radius:0 0 6px 6px;background:var(--navy)}
+  #mobileNav button:focus-visible{outline-offset:-4px}
+  body[data-view="home"]:has(#editorPanel textarea:focus, .suggestPanel textarea:focus) #customizeCV{display:none}
+  #cvPreview input,#cvPreview textarea,#editorPanel textarea,#cvAssessment textarea{scroll-margin-bottom:12px}
+  #customizeCV{right:max(16px,env(safe-area-inset-right));bottom:calc(var(--bottom) + 16px);padding:13px 18px;min-height:50px;font-size:14px;gap:9px}
+  #customizeCV .icon{width:23px;height:23px}
+  #customizeCV.compact:not(:focus-visible){border-radius:50%;padding:0;width:54px;height:54px}
+  #customizeCV.compact:not(:focus-visible) span{display:none}
+  #normalUndo #undoPanel{right:var(--pad);width:min(420px,calc(100% - var(--pad) * 2));bottom:calc(var(--bottom) + 82px);padding:12px}
+  body[data-view="assessment"] #normalUndo #undoPanel{bottom:calc(var(--bottom) + 14px)}
+  #exportStatus{bottom:calc(var(--bottom) + 84px)}
+  #customizer{margin:auto auto 0;inset:auto 0 0;border-radius:20px 20px 0 0;width:100%;max-width:690px;height:90vh;height:90dvh;max-height:100%}
+  #customizer[open]{animation-name:sheetIn}
+  .drawerTop{padding:13px 18px}
+  .drawerBody{padding:16px 18px 6px}
+  .drawerFoot{padding:12px 18px calc(12px + var(--safe))}
+  #originalControls .field select,select,textarea,#cvAssessment textarea{font-size:16px}
+  .field{padding-block:15px}
+  .field label{font-size:15px}
+  .suggestBtn{min-height:42px;font-size:13px}
+  #uploadSection{margin-bottom:22px}
+  .dropInner{padding:20px;gap:14px;min-height:125px}
+  .uploadCopy h2{font-size:22px}
+  .uploadGlyph{width:46px;height:46px;border-radius:13px}
+  .uploadGlyph .icon{height:28px;width:28px}
+  #uploadHelp .desktopHint{display:none}
+  #chooseCV{font-size:14px;padding:12px 18px;min-height:44px}
+  .previewhead{margin-bottom:11px}
+  .previewhead h2{font-size:17px}
+  #count{font-size:12px}
+  #cv{padding:24px}
+  #cv .contact{overflow-wrap:anywhere}
+  #editorPanel{padding:14px}
+  #editorPanel .toolbar button{flex:1 1 135px}
+  #applyImport{flex-basis:100%!important}
+  dialog .toolbar button{min-height:44px}
+  .historyTop h2{font-size:19px}
+  .historyTop p{font-size:13px}
+}
+@media screen and (max-width:575px){
+  #dropZone{padding:9px;border-radius:15px}
+  .dropInner{flex-direction:column;justify-content:center;text-align:center;gap:10px;min-height:0;padding:19px 11px}
+  .uploadCopy{flex:0 1 auto}
+  .uploadCopy h2{font-size:21px}
+  #uploadHelp{margin-top:3px}
+  #uploadHelp span:last-child{font-size:12px}
+  #chooseCV{margin-top:4px}
+  #cv{padding:22px 19px;font-size:14px}
+  #cv h1{font-size:23px;line-height:1.23}
+  #cv .subtitle{font-size:16px}
+  #cv .contact{font-size:12px}
+  #cv h2{font-size:16px}
+  #cv .job h3{font-size:15px}
+  .previewhead{gap:6px 10px}
+  #count{font-size:11px}
+  #cvAssessment{padding:17px}
+  #saveToast{right:12px;width:calc(100% - 24px)}
+  .drawerTop h2{font-size:18px}
+  #status{font-size:12px}
+  .historyList{max-height:25vh}
+  #activityRestore{width:100%}
+}
+@media screen and (max-width:360px){
+  :root{--pad:12px}
+  .identity{column-gap:6px}
+  .logomark{display:none}
+  .identity{grid-template-columns:minmax(0,1fr)}
+  #saveStatus{grid-column:1}
+  #count{width:100%;padding-left:23px}
+  #cv{padding:18px 14px}
+  .drawerFoot{padding-inline:12px}
+  .drawerTop h2{font-size:17px}
+  #assessmentTitle{font-size:17px}
+  .cv-secondary-actions button{gap:5px;font-size:12px}
+}
+@media screen and (max-height:565px){
+  #customizer{height:100vh;height:100dvh;border-radius:0}
+  #customizer[open]{display:block;overflow-y:auto;overscroll-behavior:contain}
+  .drawerTop{position:sticky;top:0;padding-block:6px;z-index:1}
+  .drawerBody{overflow:visible}
+  .drawerFoot{padding-block:10px}
+  #cvAssessment{position:static;max-height:none}
+  :root{--bar:0px}
+  #mobileNav button{flex-direction:row;gap:8px}
+  #customizeCV{min-height:46px}
+}
+@media screen and (max-height:565px) and (max-width:850px){:root{--bar:55px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+@media print {
+  html,body,body.undo-open{padding:0!important;background:white;overflow:visible!important}
+  #mobileNav,#customizeCV,#customizer,#uploadSection,#cvAssessment,#normalUndo,#exportStatus,.appHeader,.previewhead,dialog,dialog::backdrop{display:none!important}
+  #workspace,#cvPreview,.studio{display:block!important;padding:0!important;max-width:none!important;width:100%!important;margin:0!important}
+  #cv{border:0;box-shadow:none}
+}
+</style>
+</head>
+<body data-view="home">
+<header class="appHeader" id="studioHeader">
+  <div class="wrapper topbar">
+    <div class="identity">
+      <div class="logomark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 2.5h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V4a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M14 2.5V8h5M8 12h7m-7 4h5"/></svg></div>
+      <div class="brandLine"><h1>CV Studio</h1><span class="version">V22</span></div>
+      <span id="saveStatus" role="status" aria-live="polite">Not saved yet</span>
+    </div>
+    <div class="actions">
+      <button id="save" class="primary" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 3h12L21 7.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 1.5-2ZM7 3v6h9V3m-9 18v-8h10v8"/></svg>Save</button>
+      <button type="button" id="moreActions" aria-label="More CV actions" title="More CV actions" aria-controls="otherActions" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></svg></button>
+      <div id="otherActions">
+        <button id="loadSaved" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 4-5 5 5 5M4 9h10a6 6 0 1 1 0 12h-3"/></svg>Restore saved</button>
+        <button id="activityOpen" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5v5h5M3.7 9a8.5 8.5 0 1 1 .7 7M12 7.5V12l3.5 2"/></svg>Activity log</button>
+        <button id="print" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Export PDF / Print</button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="wrapper studio">
+  <section id="uploadSection" aria-label="Upload and edit CV">
+    <div id="dropZone">
+      <div class="dropInner">
+        <div class="uploadGlyph"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18.5A5 5 0 0 1 5.3 9a7 7 0 0 1 13.5-.4A5.1 5.1 0 0 1 18 18.5"/><path d="M12 21V10m-4 4 4-4 4 4"/></svg></div>
+        <div class="uploadCopy">
+          <h2>Upload your CV</h2>
+          <p id="uploadHelp"><span class="desktopHint">Drag and drop a file here or choose one from your device.</span><span>PDF, DOCX, TXT or MD · Up to 10 MB</span></p>
+        </div>
+        <button id="chooseCV" type="button" aria-describedby="uploadHelp"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14m-7-7h14"/></svg>Choose CV file</button>
+        <input hidden id="cvFile" type="file" accept=".pdf,.docx,.txt,.md">
+      </div>
+    </div>
+    <div id="editorPanel" hidden><label for="importEditor">Editable CV content</label><textarea id="importEditor" placeholder="Use # for your name, ## for headings and - for bullets."></textarea><div class="toolbar"><button id="applyImport" class="primary">Apply &amp; evaluate CV</button><button id="useOriginal">Use original CV</button><button id="closeEditor">Close editor</button></div></div>
+    <p id="importStatus" role="status" class="muted">Original CV active.</p>
+  </section>
+  <main id="workspace" aria-label="CV generator">
+    <section id="cvPreview" aria-labelledby="previewTitle">
+      <div class="previewhead">
+        <h2 id="previewTitle"><span class="liveMark" aria-hidden="true"></span>Live CV preview</h2>
+        <span id="count" class="muted" aria-live="polite"></span>
+      </div>
+      <article class="paper" id="cv"></article>
+    </section>
+    <aside id="cvAssessment" aria-labelledby="assessmentTitle">
+      <h2 id="assessmentTitle"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.6 16v-3.5M12 16V8m4.4 8v-6"/></svg>CV content assessment</h2>
+      <p class="muted">Scores update as you edit. Manual checks are excluded.</p>
+      <div id="cvScores"></div>
+      <div class="aiPanel"><h3>AI content review</h3><p class="muted">Optional review of all three frameworks. Requires a connected AI service.</p><label for="targetRole">Target role or job description (optional)</label><textarea id="targetRole" maxlength="6000"></textarea><label><input type="checkbox" id="aiConsent">I agree to send the current CV text and target role to the server and OpenAI for analysis. Remove private details before sending.</label><button class="primary" id="aiReview">Evaluate with AI</button><p id="aiStatus" role="status" class="muted"></p><div id="aiResults"></div></div><div class="rhsActions"><button id="refreshCV" type="button">Re-evaluate CV</button><button id="exportCVAssessment" type="button">Download assessment report</button></div><p class="muted" id="rhsStatus" role="status"></p>
+    </aside>
+  </main>
+</div>
+
+<!-- The paintbrush is a separate action, outside the two mobile destinations. -->
+<button id="customizeCV" type="button" class="primary" aria-label="Customize Your CV" title="Customize Your CV" aria-haspopup="dialog" aria-controls="customizer" aria-expanded="false">
+  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 13 9.7-10.1a1.8 1.8 0 0 1 2.5 2.5L12 15.2M15.1 12l-2.9-2.9"/><path d="M12.1 16.2a4.2 4.2 0 0 1-2 3.7c-2.3 1.5-5.1 1.6-8.1.9 1.7-1 2.2-2.1 2.6-4.2a3.8 3.8 0 0 1 7.5-.4Z"/></svg><span>Customize Your CV</span>
+</button>
+<nav id="mobileNav" aria-label="CV navigation">
+  <button type="button" id="homeNav" aria-controls="uploadSection cvPreview" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.3 12 3l9 7.3V20a1 1 0 0 1-1 1h-5.5v-7h-5v7H4a1 1 0 0 1-1-1Z"/></svg>Home</button>
+  <button type="button" id="assessmentNav" aria-controls="cvAssessment"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.6 16v-3.5M12 16V8m4.4 8v-6"/></svg>Assessment</button>
+</nav>
+
+<dialog id="customizer" aria-labelledby="customizeTitle">
+  <div class="drawerTop">
+    <h2 id="customizeTitle"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 13 9.7-10.1a1.8 1.8 0 0 1 2.5 2.5L12 15.2M15.1 12l-2.9-2.9"/><path d="M12.1 16.2a4.2 4.2 0 0 1-2 3.7c-2.3 1.5-5.1 1.6-8.1.9 1.7-1 2.2-2.1 2.6-4.2a3.8 3.8 0 0 1 7.5-.4Z"/></svg>Customize Your CV</h2>
+    <button type="button" id="customizeClose" aria-label="Close customization" title="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div class="drawerBody" id="drawerBody">
+    <div id="originalControls">
+      <label for="mode">CV format</label><select id="mode"><option value="executive">Executive CV</option><option value="full">Comprehensive CV</option><option value="hr">HR Screening CV</option></select><label for="remaining">Remaining employment history</label><select id="remaining"><option value="summary">Summarise</option><option value="full">Show full details</option><option value="hide">Hide</option></select><label><input id="reasons" type="checkbox">Show reasons for leaving</label><fieldset><legend>Featured companies</legend><div id="fields"></div></fieldset>
+    </div>
+    <div id="importControls" hidden>
+      <h3>Imported CV</h3>
+      <p>Use the text editor to change your uploaded CV. Company settings apply to the original CV.</p>
+      <button type="button" id="editImported">Edit imported CV</button>
+    </div>
+  </div>
+  <div class="drawerFoot">
+    <div id="drawerUndo"></div>
+    <p class="notice" id="status" role="status">Changes appear in the preview immediately.</p>
+    <div class="cv-actions">
+      <button id="saveCv" class="primary" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 3h12L21 7.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 1.5-2ZM7 3v6h9V3m-9 18v-8h10v8"/></svg>Save</button>
+      <div class="cv-secondary-actions">
+        <button id="reset" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 4-5 5 5 5M4 9h10a6 6 0 1 1 0 12h-3"/></svg>Reset defaults</button>
+        <button id="copy" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>Copy CV text</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<section id="audit" class="assessment" role="tabpanel" hidden></section>
+<div id="normalUndo"><div id="undoPanel" hidden role="region" aria-label="Undo the last change"><div class="undoRow"><div><p id="undoMessage" role="status"></p><small>Undo available for <span id="undoSeconds">30</span> seconds</small></div><button id="undoButton" type="button">Undo</button></div><div id="undoTrack" aria-hidden="true"><div id="undoBar"></div></div></div></div>
+<div id="saveToastLive" role="status" aria-live="polite" aria-atomic="true"></div><div id="saveToast" hidden data-kind="success" role="region" aria-label="Save notification"><span id="saveToastIcon" class="toastIcon" aria-hidden="true">✓</span><div class="toastBody"><strong id="saveToastTitle">CV is Saved</strong><p id="saveToastDetail">Your progress has been saved successfully.</p></div><button id="saveToastClose" type="button" aria-label="Dismiss save notification">×</button></div><dialog id="exportDialog"><h2>Export CV</h2><p>Download a real, selectable-text A4 PDF, or use browser printing to preserve the preview styling.</p><div class="toolbar"><button id="downloadPDF" class="primary">Download PDF</button><button id="browserPrint">Print / Save as PDF</button><button onclick="this.closest('dialog').close()">Cancel</button></div></dialog>
+<dialog id="activityDialog" aria-labelledby="activityTitle"><div class="historyTop"><div><h2 id="activityTitle">Activity log</h2><p>Review previous CV versions and restore any checkpoint.</p></div><button id="activityClose" type="button" aria-label="Close activity log">Close</button></div><div class="historyBody"><section class="historyList" aria-label="Version history"><h3 id="historyCount">Version history</h3><div id="historyItems"></div></section><section class="historyPreview" aria-label="Selected version"><h3 id="historyAction">Select a version</h3><p id="historyTime" class="muted"></p><div id="historyMeta" class="historyMeta"></div><h4 style="margin:15px 0 0">CV snapshot</h4><div id="historyCV" class="historyCV" tabindex="0"></div><div class="toolbar"><button type="button" id="activityRestore" class="primary">Restore this version</button></div><p class="muted">Restoring keeps a checkpoint of your current CV. Save to keep the restored version as your main draft.</p></section></div><div class="historyFooter"><p>Up to 30 checkpoints, stored in this browser. Applied edits only; unsubmitted editor text and AI responses are not included.</p><p id="historyStatus" role="status"></p></div></dialog>
+<span id="exportStatus" role="status" aria-live="polite"></span>
+<script>
+const jobs=[
+['Tenaga Nasional Berhad','Aug 2025 – Present','Kuala Lumpur','Senior UX Designer (Contract)',['Engineered the end-to-end user experience for enterprise e-invoice and Auto-Pay modules while successfully navigating complex system constraints across multiple user segments.','Spearheaded cross-functional alignment between product, design, and engineering teams to deploy 3 scalable product lines.']],
+['Petronas Digital Berhad','May 2024 – Jan 2025','Kuala Lumpur','Senior UX Designer (Contract)',['Accelerated user story development by designing detailed wireframes and user flows for faster team alignment.','Translated complex data insights into interactive Figma prototypes, optimising task completion efficiency.']],
+['Recruitopia Sdn. Bhd.','Jul 2022 – Nov 2023','Selangor','Senior UX Designer (Full-Time)',['Led UX research and strategy initiatives including user segmentation, global surveys, and usability testing to uncover core user behaviours to reduce product churn.','Defined UX frameworks aligned with company and product OKRs.','Collaborated directly with the CEO and Product Managers to drive strategic product direction, resulting in lift in post-launch user engagement.','Mentored and managed a junior design team of 2, establishing standardised UI design methodologies that enhanced team production speed.']],
+['Billennium IT Services (M) Sdn. Bhd.','Dec 2021 – Jun 2022','Selangor','Senior UI/UX Designer (Full-Time)',['Designed a customised CMS user experience for a breast cancer directory and knowledge platform, boosting information accessibility scores.','Collaborated with engineering teams and corporate clients to deliver WCAG 2.1 compliance alignment, highly accessible, and user-friendly web interfaces, expanding reach to vulnerable demographic segments.']],
+['WHIP Mobility Sdn. Bhd.','Aug 2020 – Nov 2021','Selangor','Senior UI/UX Designer (Full-Time)',['Designed dual-sided SaaS platforms for B2C (Sales & After-Sales) and B2B (Operations) modules, improving platform interaction rates and reducing processing times.','Delivered end-to-end UX solutions for hybrid mobile applications utilised daily by sales and service advisors.','Partnered with the Chief Product Officer (CPO), business analysts, and engineering teams to transform raw business requirements into polished interactive designs.','Design handoff / specification was documented in a Functional Requirement Document.']],
+['IslamicMarkets Limited','Dec 2019 – Jul 2020','Kuala Lumpur','Senior UI/UX Designer (Full-Time)',['Designed core SaaS platform features, including learning management systems, live webinars, real-time messaging, and data intelligence tools.','Delivered tailored UX solutions for global B2B users across tier-1 banks and financial institutions.']],
+['Forest Interactive Sdn. Bhd.','Jul 2019 – Nov 2019','Kuala Lumpur','UI/UX Designer (Full-Time)',['Revamped UI/UX for wallet-codes.com to improve usability and engagement.','Conducted qualitative user testing sessions, gathering actionable insights that will eliminate major navigation and friction bottlenecks.']],
+['MaxMoney Sdn. Bhd.','Feb 2018 – Jun 2019','Kuala Lumpur','UI/UX Designer (Full-Time)',['Involved on-site observation and conducted heuristic evaluations to isolate usability errors, boosting cross-device responsiveness, optimising usability, and decreasing technical support tickets.','Redesigned maxmoney.com and produced digital marketing design assets that lifted web conversion rates.','Collaborated closely with C-level stakeholders and technical development teams to translate strategic company goals into product enhancements.']],
+['Akademi Magnet Sukses Sdn. Bhd.','Jan 2016 – Jan 2018','Kuala Lumpur','Creative Designer & Web Designer (Full-Time)',['Built, customised, and maintained high-traffic WordPress websites, improving page loading speeds and boosting search engine visibility.','Managed end-to-end website design and digital campaigns across social media platforms, resulting in a 25% growth in digital lead generation compared to month-over-month growth.','Produced, shot, and edited high-converting marketing videos, directly scaling digital advertisement engagement rates.']],
+['Golfreserv Sdn. Bhd.','May 2015 – Aug 2015','Selangor','UI/UX Designer (Full-Time)',['Designed mobile and responsive web applications from the ground up, reducing engineering turnaround times by creating clear specification layouts.','Conducted on-ground, guerrilla usability testing and user interviews at active golf courses, translating physical real-world feedback into immediate digital product.','Design handoff / specification was documented in a doc file.']]];
+const options=[['','Not specified / hide'],['Voluntary Separation Scheme (VSS)','VSS'],['Mutual Separation Scheme (MSS)','MSS'],['Voluntary Separation Scheme (VSS) due to organisational restructuring','VSS – Organisational restructuring'],['Mutual Separation Scheme (MSS) due to organisational restructuring','MSS – Organisational restructuring'],['Retrenchment','Retrenchment'],['Seeking new career opportunities','Seeking New Career Opportunities'],['Completion of contractual employment','Contract Completion'],['Currently employed','Currently Employed']];
+const $=id=>document.getElementById(id), defaults=[0,1,2,4,7];let featured=new Set(defaults), selected=jobs.map(()=> '');const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const advice=[["Replace \u201cEngineered\u201d with a direct description of your UX contribution to e-invoice and AutoPay.", "Separate module design from cross-functional delivery; lead with the enterprise scope.", "Retain the three product lines; verify any additional impact metrics before adding them."], ["Clarify what the wireframes and user flows helped teams align on.", "Put the Figma prototype and user-flow deliverables first; avoid dense phrasing.", "Add verified task completion or delivery evidence if available, rather than implying a measured gain."], ["Distinguish research methods, strategic decisions and team leadership.", "Lead with strategy and leadership; group research methods in one bullet.", "Keep the team size of two; quantify engagement or churn only if evidence exists."], ["Clarify the distinction between accessibility alignment and certified compliance.", "Lead with the healthcare CMS and accessibility work.", "Specify verified accessibility findings or scope if available; avoid unsupported compliance claims."], ["Explain B2B and B2C modules in familiar terms.", "Group platform design and mobile workflows separately from handoff.", "Retain functional requirement documentation; add verified processing-time evidence if available."], ["Name the learning, webinar, messaging and data features plainly.", "Group related SaaS features into a concise bullet.", "Keep the banking and financial institution audience; add verified adoption evidence if available."], ["Describe the usability testing and navigation findings without promising future outcomes.", "Lead with the wallet-codes redesign, then testing.", "Distinguish observed friction from verified improvements."], ["Separate heuristic evaluation findings from redesign outcomes.", "Lead with research and usability work, then website redesign.", "Add verified support-ticket or conversion figures only if available."], ["Separate website maintenance, campaigns and video production.", "Lead with web design and keep marketing achievements concise.", "Verify the baseline and period for the stated 25% lead growth before using it."], ["Clarify how field interviews informed the mobile and web designs.", "Group design deliverables and field research into separate bullets.", "Retain documented handoff; quantify turnaround only with evidence."]];
+let edits=jobs.map(()=>null);let openSuggestion=-1;
+function suggestion(i){return `<button type="button" class="suggestBtn" data-suggest="${i}" aria-expanded="${openSuggestion===i}">✦ Suggestions · 3 frameworks</button>${openSuggestion===i?`<div class="suggestPanel"><h4>Heuristic Evaluation · clarity & accuracy</h4><p>${esc(advice[i][0])}</p><h4>UX Laws · hierarchy & chunking</h4><p>${esc(advice[i][1])}</p><h4>FIRST · reliable & tailored</h4><p>${esc(advice[i][2])}</p><p class="muted">Editorial guidance, not measured usability results. Summary entries show dates and roles only; feature the company to display its bullets. Edit one bullet per line; verify claims before applying.</p><label for="edit-${i}">Proposed experience wording</label><textarea id="edit-${i}">${esc((edits[i]||jobs[i][4]).join('\n'))}</textarea><div class="toolbar"><button class="primary" data-apply="${i}">Apply wording</button><button data-original="${i}">Restore original</button><button data-suggest="${i}">Close</button></div></div>`:''}`;}
+function fields(){ $('fields').innerHTML=jobs.map((j,i)=>`<div class="field"><label><input type="checkbox" data-feature="${i}" ${featured.has(i)?'checked':''}>${esc(j[0])}</label><small>${j[1]}</small><select aria-label="Reason for leaving ${esc(j[0])}" data-reason="${i}" ${$('reasons').checked?'':'hidden'}>${options.map(([v,l])=>`<option value="${esc(v)}" ${selected[i]===v?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`).join('');}
+function job(i,compact){const [name,date,place,role,bullets]=jobs[i];let r=$('reasons').checked&&selected[i]?`<p class="reason"><b>${selected[i]==='Currently employed'?'Employment status':'Reason for leaving'}:</b> ${esc(selected[i])}</p>`:'';return `<div class="job ${compact?'compact':''}"><h3>${esc(name)}</h3><p class="meta">${date} · ${esc(role)}${compact?'':' · '+place+', Malaysia'}</p>${compact?'':`<ul>${(edits[i]||bullets).map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`}${r}${suggestion(i)}</div>`;}
+let imported=null;
+function importedMarkup(value){let out='',list=false,first=true;for(let raw of value.split(/\r?\n/)){let line=raw.trim();if(!line){if(list){out+='</ul>';list=false;}continue;}if(/^[-*•]\s+/.test(line)){if(!list){out+='<ul>';list=true;}out+='<li>'+esc(line.replace(/^[-*•]\s+/,''))+'</li>';continue;}if(list){out+='</ul>';list=false;}if(first){out+='<h1>'+esc(line.replace(/^#+\s*/,''))+'</h1>';first=false;}else if(/^#{1,3}\s+/.test(line)||/^(professional summary|summary|core competencies|professional experience|work experience|employment history|technical skills|skills|education|certifications)$/i.test(line)){out+='<h2>'+esc(line.replace(/^#+\s*/,''))+'</h2>';}else{out+='<p>'+esc(line)+'</p>';}}return out+(list?'</ul>':'');}
+function render(){if(imported!==null){$('cv').innerHTML=importedMarkup(imported);$('count').textContent='Imported CV';if($('cvScores').dataset.ready)renderCVSummary();return;}let full=[],short=[];jobs.forEach((j,i)=>{if(featured.has(i)||$('remaining').value==='full')full.push(i);else if($('remaining').value==='summary')short.push(i)});$('count').textContent=`${full.length} detailed · ${short.length} summarised`;let executive=$('mode').value==='executive';$('cv').innerHTML=`<h1>Muhammad Firdhaus bin Ahmad</h1><p class="subtitle">Senior UI/UX Designer</p><p class="contact">Kuala Lumpur, Malaysia · +60123798441 · <a href="mailto:firdhauscreative@gmail.com">firdhauscreative@gmail.com</a><br><a href="https://linkedin.com/in/firdhaus-ahmad">linkedin.com/in/firdhaus-ahmad</a> · <a href="https://firdhaus-ahmad.framer.website">firdhaus-ahmad.framer.website</a></p><h2>Professional Summary</h2><p class="summary">${executive?'Senior UI/UX Designer specialising in scalable, user-centred B2B and B2C SaaS platforms, responsive web applications and mobile products. Experienced in translating complex business requirements into intuitive digital experiences, improving usability, simplifying workflows and establishing scalable design systems. Skilled in end-to-end UX research, journey mapping, wireframing, prototyping and cross-functional collaboration.':'Result-driven Senior UI/UX Designer with over 11 years of experience specialising in scalable, user-centred B2B and B2C SaaS platforms, responsive web applications, and mobile products. Experienced in translating complex business requirements and user needs into intuitive, functional, and engaging digital experiences. Skilled in improving product usability, simplifying complex workflows, and establishing scalable design systems that promote consistency and streamline design-to-development collaboration. Strong expertise in end-to-end UX research, user journey mapping, wireframing, prototyping, and interface design. Adept at collaborating with cross-functional teams and stakeholders to deliver user-focused design solutions aligned with product objectives and business goals.'}</p><h2>Core Competencies</h2><div class="skills"><p><b>Design & Strategy:</b> UI/UX Design, Product Design, UX Strategy, Information Architecture, User Journey Mapping</p><p><b>Research & Testing:</b> User Research, Usability Testing, Qualitative User Testing, User Segmentation, Surveys</p><p><b>Interface & Systems:</b> Design Systems, Wireframing, Rapid Prototyping, Dashboard Design, Responsive Web Design</p><p><b>Collaboration:</b> Stakeholder Management, Cross-functional Collaboration, Mentoring & Leadership</p></div>${full.length?'<h2>Featured Professional Experience</h2>'+full.map(i=>job(i,false)).join(''):''}${short.length?'<h2>Additional Professional Experience</h2>'+short.map(i=>job(i,true)).join(''):''}<h2>Technical Skills</h2><div class="skills"><p><b>Design Tools:</b> Figma, Adobe XD, Photoshop, Illustrator</p><p><b>Web Systems:</b> WordPress, CMS User Experience</p></div><h2>Education</h2><div class="education"><p><b>Bachelor of Science in Architecture (2010–2014)</b><br>International Islamic University Malaysia</p><p><b>Foundation in Architecture (2008–2010)</b><br>International Islamic University Malaysia</p></div>`;if($('cvScores').dataset.ready)renderCVSummary();}
+$('cv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.suggest!==undefined){const i=+b.dataset.suggest;openSuggestion=openSuggestion===i?-1:i;render();if(openSuggestion===i)$('edit-'+i).focus();return;}const key=b.dataset.apply!==undefined?'apply':b.dataset.original!==undefined?'original':null;if(!key)return;const i=+b.dataset[key],before=edits[i];if(key==='apply'){const lines=$('edit-'+i).value.split(/\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length){$('edit-'+i).focus();return;}edits[i]=lines;}else edits[i]=null;openSuggestion=-1;render();offerUndo('Experience wording updated.',()=>{edits[i]=before;render();});$('status').textContent='Experience updated. Save to keep your changes.';});
+$('fields').addEventListener('change' ,e=>{if(e.target.dataset.feature!==undefined){let i=+e.target.dataset.feature;e.target.checked?featured.add(i):featured.delete(i)}if(e.target.dataset.reason!==undefined)selected[+e.target.dataset.reason]=e.target.value;render()});$('remaining').onchange=render;$('reasons').onchange=()=>{rememberReasonPreference();fields();render()};$('mode').onchange=()=>{let m=$('mode').value;featured=new Set(m==='executive'?defaults:jobs.map((_,i)=>i));$('remaining').value=m==='executive'?'summary':'full';fields();render()};$('reset').onclick=()=>{const before={edits:JSON.parse(JSON.stringify(edits)),mode:$('mode').value,remaining:$('remaining').value,reasons:$('reasons').checked,featured:[...featured],selected:[...selected]};offerUndo('CV configuration reset.',()=>{edits=before.edits;openSuggestion=-1;$('mode').value=before.mode;$('remaining').value=before.remaining;$('reasons').checked=before.reasons;rememberReasonPreference();featured=new Set(before.featured);selected=[...before.selected];fields();render();$('status').textContent='Previous CV configuration restored.';if(active!=='cv')auditRender()});$('mode').value='executive';$('remaining').value='summary';$('reasons').checked=false;rememberReasonPreference();featured=new Set(defaults);selected=jobs.map(()=> '');edits=jobs.map(()=>null);openSuggestion=-1;fields();render();$('status').textContent='Default configuration restored.'};$('print').onclick=()=>window.print();function cleanCV(){const c=$('cv').cloneNode(true);c.querySelectorAll('.suggestBtn,.suggestPanel').forEach(n=>n.remove());return c;} 
+$('copy').onclick = async () => {
+  const text = activityCVText();
+  try {
+    await navigator.clipboard.writeText(text);
+    $('status').textContent = 'CV text copied.';
+  } catch {
+    // Keep manual text selection inside the modal if clipboard access is unavailable.
+    let box = $('copyFallback');
+    if (!box) {
+      box = document.createElement('textarea');
+      box.id = 'copyFallback';
+      box.readOnly = true;
+      box.setAttribute('aria-label','CV text for copying');
+      $('drawerBody').append(box);
+    }
+    box.value = text;
+    box.focus();
+    box.select();
+    $('status').textContent = 'CV text selected. Use Copy or press Ctrl+C / Cmd+C.';
+  }
+};
+fields();render();
+const frameworks={h:{title:"Heuristic Evaluation",scope:"Generator usability — Nielsen’s 10 heuristics",items:[
+["Visibility of system status",4,"Live preview and employment count are present.","Verify feedback after export and every configuration change."],
+["Match between system and real world",4,"Familiar CV terminology and separation reasons.","Test labels with job seekers."],
+["User control and freedom",4,"Reset, hide and change options are available, with a 30-second undo for resets.","Verify undo recovery with keyboard and mobile users."],
+["Consistency and standards",4,"Consistent form controls and document styling.","Check browser and mobile consistency."],
+["Error prevention",3,"Reasons default to blank; dates are fixed.","Prevent current-employment status on former jobs and warn before hiding all jobs."],
+["Recognition rather than recall",4,"Company names and dates appear beside controls.","Keep selection context visible on small screens."],
+["Flexibility and efficiency of use",4,"Three presets and copy/export controls.","Consider saved configurations."],
+["Aesthetic and minimalist design",4,"Separate controls and CV preview.","Check density on narrow screens."],
+["Help users recognise, diagnose and recover from errors",3,"Copy fallback provides recovery instructions.","Add explicit export troubleshooting."],
+["Help and documentation",3,"Basic status guidance is present.","Add a short print and PDF guide inside the app."]]},u:{title:"UX Laws Assessment",scope:"Generated CV readability and generator interaction",items:[
+["Hick’s Law",4,"Presets reduce configuration decisions.","Keep advanced options secondary."],
+["Jakob’s Law",4,"Familiar CV sections and standard controls.","Validate with recruiter scanning tasks."],
+["Fitts’s Law",4,"Buttons and native form controls have padding.","Measure touch targets on mobile."],
+["Law of Proximity",4,"Experience details are grouped by employer.","Check printed spacing between roles."],
+["Law of Similarity",4,"Repeated company headings and metadata styles.","Keep dates and titles visually consistent."],
+["Law of Common Region",4,"Controls and preview occupy separate regions.","Maintain clear boundaries on mobile."],
+["Law of Prägnanz",4,"Simple text hierarchy and restrained styling.","Avoid unnecessary decorative elements."],
+["Miller’s Law / chunking",4,"Featured and additional experience are grouped.","Avoid overloading any one section; this is a qualitative chunking check."],
+["Serial Position Effect",4,"Recent featured roles appear early.","Keep strongest relevant achievements near the top."],
+["Aesthetic-Usability Effect",4,"Consistent typography and whitespace.","Validate perceived readability with recruiters."]]},f:{title:"FIRST Principles",scope:"Generator workflow and CV presentation",items:[
+["Fast",4,"Instant local preview and preset formats.","Measure task completion and PDF export time."],
+["Intuitive",4,"Named modes, company selections and visible preview.","Test first-time use without instructions."],
+["Reliable",3,"Original employment dates and local processing retained.","Verify PDF pagination, source accuracy and browser compatibility."],
+["Simple",4,"Select, review and export workflow.","Keep optional controls hidden until needed."],
+["Tailored",4,"Featured employers and separation reasons are configurable.","Consider job-specific CV presets."]]}};
+Object.assign(frameworks,{"ch": {"title": "CV — Heuristic Evaluation", "scope": "Recruiter-facing content review; adapted Nielsen heuristics, not an interface usability test.", "items": [["Visibility of information", null, "Check whether role, employer and dates are immediately visible.", "Put role and dates beside each employer."], ["Match with real world", null, "Check recruiter-friendly language.", "Explain unfamiliar acronyms and technical terms."], ["User control and freedom (adapted)", null, "Check whether readers can navigate sections easily.", "Use clear section headings and selectable text."], ["Consistency and standards", null, "Check date, title and bullet formatting.", "Use consistent month-year dates."], ["Error prevention", null, "Check factual accuracy and unsupported claims.", "Verify dates, metrics and separation reasons."], ["Recognition rather than recall", null, "Check whether skills are evident in context.", "Connect skills to concrete project examples."], ["Flexibility and efficiency (adapted)", null, "Check suitability for quick and detailed reading.", "Lead with achievements; retain relevant context."], ["Aesthetic and minimalist design", null, "Check redundant or dense descriptions.", "Remove repetition and preserve whitespace."], ["Error recognition (adapted)", null, "Check ambiguous employment gaps or claims.", "Clarify contract status and scope where accurate."], ["Help and documentation (adapted)", null, "Check contact and portfolio information.", "Verify links and provide relevant portfolio context."]]}, "cu": {"title": "CV — UX Laws Assessment", "scope": "Qualitative application of UX laws to recruiter reading; not measured user behaviour.", "items": [["Hick’s Law", null, "Check competing information and choices.", "Prioritise relevant achievements."], ["Jakob’s Law", null, "Check familiar CV conventions.", "Use standard section labels."], ["Fitts’s Law (digital CV only)", null, "Check clickable portfolio and contact links; leave unrated if not applicable.", "Ensure links are easy to select."], ["Law of Proximity", null, "Check grouping of employer, dates and achievements.", "Keep each experience together."], ["Law of Similarity", null, "Check repeated role formatting.", "Use consistent headings and bullets."], ["Law of Common Region", null, "Check separation between roles.", "Use whitespace to distinguish experiences."], ["Law of Prägnanz", null, "Check sentence clarity.", "Use concise action-led statements."], ["Miller’s Law / chunking", null, "Check information grouping, not a fixed memory limit.", "Group related responsibilities."], ["Serial Position Effect", null, "Check placement of strongest relevant evidence.", "Lead with relevant achievements."], ["Aesthetic-Usability Effect", null, "Check visual polish and legibility.", "Maintain readable type and balanced spacing."]]}, "cf": {"title": "CV — FIRST Principles", "scope": "Recruiter-facing CV effectiveness using the FIRST framework.", "items": [["Fast", null, "Check whether strengths are quickly identifiable.", "Lead with role, expertise and relevant achievements."], ["Intuitive", null, "Check whether career progression is understandable.", "Use clear chronological dates and familiar headings."], ["Reliable", null, "Check factual claims and employment history.", "Verify metrics and avoid extending dates."], ["Simple", null, "Check unnecessary jargon and repetition.", "Use concise, plain language."], ["Tailored", null, "Check relevance to the intended vacancy.", "Compare featured experience with the job description."]]}});
+let ratings={},notes={};for(const k in frameworks){ratings[k]=frameworks[k].items.map(x=>x[1]);notes[k]=frameworks[k].items.map(()=>"")};let active='cv';
+
+// Automated content checks operate on the exportable CV only.
+function evaluateContent(){if(imported!==null){const c=cleanCV(), bullets=[...c.querySelectorAll('li')], short=bullets.filter(b=>b.textContent.trim().split(/\s+/).length<=30).length, heads=c.querySelectorAll('h2').length;const manual={v:null,e:'Imported free-form CV requires manual review for this criterion.',r:'Check the current CV and exported document.'}, clarity={v:bullets.length?Math.round(5*short/bullets.length):null,e:`${short}/${bullets.length} marked bullets contain at most 30 words.`,r:'Use concise bullet points.'}, structure={v:heads?Math.min(5,heads):null,e:`${heads} recognised section headings.`,r:'Use clear section headings; verify their relevance.'};return {ch:[manual,clarity,structure,manual,manual,manual,manual,clarity,manual,manual],cu:[clarity,structure,manual,manual,manual,manual,clarity,manual,manual,manual],cf:[manual,structure,manual,clarity,manual]};}
+ const c=cleanCV(), q=x=>Array.from(c.querySelectorAll(x)), jobs=q('.job'), detailed=q('.job:not(.compact)'), bullets=q('.job li').map(x=>x.textContent.trim()), words=x=>x.trim().split(/\s+/).filter(Boolean).length;
+ const avg=bullets.length?Math.round(bullets.reduce((a,b)=>a+words(b),0)/bullets.length):0, long=bullets.filter(b=>words(b)>30).length, short=bullets.filter(b=>words(b)<=30).length, action=bullets.filter(b=>/^(led|designed|developed|conducted|created|managed|collaborated|delivered|engineered|spearheaded|improved|established|implemented|facilitated|performed|worked|supported|executed|oversaw|defined|translated|built|produced|initiated|utilized|applied|partnered|contributed|mentored|revamped|redesigned|drove|coordinated|responsible)\b/i.test(b)).length;
+ const numeric=bullets.filter(b=>/\b\d+\b|\b(one|two|three|four|five)\b/i.test(b)).length, headings=q('h2').map(x=>x.textContent), summary=c.querySelector('.summary')?.textContent||'', links=q('.contact a[href]'), meta=jobs.filter(j=>j.querySelector('h3')&&/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}/.test(j.querySelector('.meta')?.textContent||'')).length;
+ const ratio=(n,d)=>d?Math.round(5*n/d):null, R=(v,e,r)=>({v,e,r}), manual=(e,r)=>R(null,e,r), density=ratio(short,bullets.length), actions=ratio(action,bullets.length), groups=ratio(meta,jobs.length), sections=ratio(['Professional Summary','Core Competencies','Technical Skills','Education'].filter(x=>headings.includes(x)).length,4), summaryScore=words(summary)<=85&&words(summary)>=25?5:3;
+ const clear=R(density,`${long} of ${bullets.length} experience bullets exceed 30 words; average ${avg} words.`, 'Split long bullets into concise action and outcome statements.');
+ const structure=R(sections,`${headings.length} section headings; standard summary, competencies, skills and education checked.`, 'Keep standard section headings and clear experience sections.');
+ const grouping=R(groups,`${meta}/${jobs.length} visible employers have a heading and month-year metadata.`, 'Keep company, role and dates together.');
+ const evidence=R(actions,`${action}/${bullets.length} bullets begin with a recognised action verb; ${numeric} contain a number or number word. Numbers are not verified outcomes.`, 'Lead with a specific action and add verified outcomes where available.');
+ const reliability=manual('Employment claims, metrics and reasons cannot be independently verified by this offline tool.', 'Check against original employment records and evidence.');
+ const result={ch:[grouping,clear,structure,grouping,reliability,evidence,R(summaryScore,`Summary contains ${words(summary)} words.`, 'Keep summary focused on seniority, expertise and value.'),clear,manual('Employment gaps and contract context require human interpretation.','Review dates and explain gaps only where appropriate.'),R(ratio(links.length,3),`${links.length} contact or portfolio links present; destinations not verified.`, 'Verify contact and portfolio links.')],cu:[clear,structure,manual('Click target size in the exported PDF is not measured.','Check links in the actual PDF.'),grouping,grouping,R(ratio(jobs.filter(j=>j.classList.contains('job')).length,jobs.length),`${jobs.length} visible employers use separate job containers.`, 'Inspect spacing and page breaks in exported PDF.'),clear,R(ratio(detailed.filter(j=>j.querySelectorAll('li').length<=5).length,detailed.length),`${detailed.length} detailed roles; ${detailed.filter(j=>j.querySelectorAll('li').length>5).length} have more than five bullets (editorial guideline).`, 'Group related responsibilities and prioritise achievements.'),manual('Strongest achievement depends on the intended role.','Compare first bullets with vacancy priorities.'),manual('Visual polish and actual PDF legibility require inspection.','Review exported PDF at normal zoom.')],cf:[R(summaryScore,`Summary contains ${words(summary)} words; ${jobs.length} employers visible.`, 'Lead with relevant expertise and outcomes.'),structure,reliability,clear,manual('No target job description has been supplied.','Compare CV with the intended vacancy.')]};
+ return result;
+}
+function autoRefresh(){const results=evaluateContent();for(const k of ['ch','cu','cf']){ratings[k]=results[k].map(x=>x.v);frameworks[k].items.forEach((x,i)=>{x[2]=results[k][i].e;x[3]=results[k][i].r;});}}
+
+function score(k){let a=ratings[k].filter(x=>x!==null);return a.length?Math.round(a.reduce((s,x)=>s+x,0)/(a.length*5)*100):null}
+function metrics(){return Object.keys(frameworks).filter(k=>k.startsWith('c')===active.startsWith('c')).map(k=>{let v=score(k);return `<div class="metric"><small>${frameworks[k].title}</small><strong>${v===null?'Not rated':v+'%'}</strong><small>${ratings[k].filter(x=>x!==null).length}/${ratings[k].length} rated</small><div class="track"><span style="width:${v||0}%"></span></div></div>`}).join('')}
+function auditRender(){if(active.startsWith('c'))autoRefresh();let k=active,f=frameworks[k];$('audit').innerHTML=`<div class="auditintro"><h2>${f.title}</h2><p>${f.scope}</p><p class="muted">${k.startsWith('c')?'Automatically evaluated from the current exportable CV. Scores are editorial rule-based proxies, not recruiter testing or factual verification. Unrated items require manual review; use evaluator notes to record findings.':'Initial ratings are provisional expert estimates from the V4 implementation, not user testing. Review again after changing its configuration.'}</p><p>Scale: 0 = not met · 1 = poor · 2 = weak · 3 = adequate · 4 = good · 5 = excellent. Unrated criteria are excluded. Equal weighting within each framework; percentage = earned points / available points × 100.</p></div><div class="scoregrid" id="metrics">${metrics()}</div><p class="muted" id="context"></p>${f.items.map((x,i)=>`<div class="auditrow"><div><h3>${i+1}. ${x[0]}</h3><p>${x[2]}</p><p class="muted"><b>Recommendation:</b> ${x[3]}</p></div><div><label for="rating-${i}">Rating (0–5)</label><select id="rating-${i}" data-rating="${i}" ${k.startsWith('c')?'disabled':''}>${['Unrated',0,1,2,3,4,5].map(v=>`<option value="${v==='Unrated'?'':v}" ${(v==='Unrated'?ratings[k][i]===null:ratings[k][i]===v)?'selected':''}>${v}</option>`).join('')}</select></div><div class="notes"><label for="note-${i}">Evaluator notes</label><textarea id="note-${i}" data-note="${i}" placeholder="Add observations or evidence">${esc(notes[k][i])}</textarea></div></div>`).join('')}<div class="auditactions"><button id="auditreset">${k.startsWith('c')?'Re-evaluate CV':'Restore estimated ratings'}</button><button id="auditclear" ${k.startsWith('c')?'hidden':''}>Clear ratings</button><button class="primary" id="auditexport">Download assessment report</button></div>`;$('context').textContent='Current CV: '+$('mode').selectedOptions[0].text+' · '+$('count').textContent+' · Reasons '+($('reasons').checked?'visible':'hidden');$('auditreset').onclick=()=>{if(k.startsWith('c')){auditRender();return;}rememberRatings(k,k.startsWith('c')?'Content ratings reset.':'Estimated ratings restored.');ratings[k]=f.items.map(x=>x[1]);auditRender()};$('auditclear').onclick=()=>{rememberRatings(k,'Assessment ratings cleared.');ratings[k]=f.items.map(()=>null);auditRender()};$('auditexport').onclick=exportAudit;}
+function exportAudit(){autoRefresh();let report='CV Studio V22 — Assessment report\n'+($('mode').selectedOptions[0].text+' · '+$('count').textContent)+'\nGenerator estimates and automated rule-based CV content ratings; not validated user testing. Unrated criteria require manual review.\nScale 0–5, equal weighting, unrated excluded.\n';for(let k in frameworks){report+='\n'+frameworks[k].title+': '+(score(k)===null?'Not rated':score(k)+'%')+'\n';frameworks[k].items.forEach((x,i)=>{report+=`${x[0]}: ${ratings[k][i]===null?'Unrated':ratings[k][i]+'/5'}\nObservation: ${x[2]}\nRecommendation: ${x[3]}\nEvaluator notes: ${notes[k][i]}\n\n`})}let url=URL.createObjectURL(new Blob([report],{type:'text/plain'}));let a=document.createElement('a');a.href=url;a.download='CV_Assessment_Report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('audit').addEventListener('change',e=>{if(e.target.dataset.rating!==undefined){ratings[active][+e.target.dataset.rating]=e.target.value===''?null:+e.target.value;$('metrics').innerHTML=metrics()}});$('audit').addEventListener('input',e=>{if(e.target.dataset.note!==undefined)notes[active][+e.target.dataset.note]=e.target.value});
+function switchTab(k){active='cv';$('workspace').hidden=false;$('audit').hidden=true;}
+switchTab('cv');
+
+function renderCVSummary(){autoRefresh();const root=$('cvScores');const opened=[...root.querySelectorAll('details[open]')].map(d=>d.dataset.framework);root.innerHTML=['ch','cu','cf'].map(k=>{const f=frameworks[k],v=score(k),rated=ratings[k].filter(x=>x!==null).length;return `<div class="rhsMetric"><div class="metricLine"><h3>${f.title.replace('CV — ','')}</h3><strong class="rhsScore">${v===null?'Not rated':v+'%'}</strong></div><small>${rated}/${f.items.length} rated · ${f.items.length-rated} manual checks</small><div class="track"><span style="width:${v||0}%"></span></div><details data-framework="${k}" ${opened.includes(k)?'open':''}><summary>Findings &amp; recommendations<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>${f.items.map((x,i)=>`<div class="rhsCriterion"><b>${x[0]} · ${ratings[k][i]===null?'Manual review':ratings[k][i]+'/5'}</b><p>${esc(x[2])}</p><p><b>Recommendation:</b> ${esc(x[3])}</p><label for="rhs-${k}-${i}">Evaluator notes</label><textarea id="rhs-${k}-${i}" data-framework="${k}" data-index="${i}" rows="2">${esc(notes[k][i])}</textarea></div>`).join('')}</details></div>`}).join('');}
+$('cvScores').addEventListener('input',e=>{if(e.target.matches('textarea[data-framework]'))notes[e.target.dataset.framework][+e.target.dataset.index]=e.target.value;});
+$('refreshCV').onclick=()=>{renderCVSummary();$('rhsStatus').textContent='CV assessment updated.';};
+$('exportCVAssessment').onclick=exportAudit;
+$('cvScores').dataset.ready='true';renderCVSummary();
+
+let pendingUndo=null, undoTimer=null;
+function closeUndo(){clearInterval(undoTimer);undoTimer=null;pendingUndo=null;$('undoPanel').hidden=true;document.body.classList.remove('undo-open');}
+function updateUndo(){if(!pendingUndo)return;const ms=pendingUndo.deadline-Date.now();if(ms<=0){closeUndo();return;}$('undoSeconds').textContent=Math.ceil(ms/1000);$('undoBar').style.width=(ms/30000*100)+'%';}
+function offerUndo(message,restore){closeUndo();pendingUndo={deadline:Date.now()+30000,restore};$('undoMessage').textContent=message;$('undoPanel').hidden=false;document.body.classList.add('undo-open');updateUndo();undoTimer=setInterval(updateUndo,100);}
+function rememberRatings(k,message){const before=[...ratings[k]];offerUndo(message,()=>{ratings[k]=[...before];if(active!=='cv')auditRender();});}
+$('undoButton').onclick=()=>{if(!pendingUndo||Date.now()>=pendingUndo.deadline){closeUndo();return;}const restore=pendingUndo.restore;closeUndo();restore();($('customizer').open ? $('saveCv') : (mobileLayout.matches && document.body.dataset.view === 'assessment' ? $('assessmentNav') : $('customizeCV'))).focus({preventScroll:true});};
+document.addEventListener('visibilitychange',updateUndo);
+
+const SAVE_KEY='cv-studio-v7-draft';
+const REASON_KEY='cv-studio-reason-visibility';
+function rememberReasonPreference(){try{localStorage.setItem(REASON_KEY,JSON.stringify($('reasons').checked));}catch(e){$('status').textContent='Visibility changed for this session; browser storage is unavailable.';}}
+function restoreReasonPreference(){try{const v=localStorage.getItem(REASON_KEY);if(v==='true'||v==='false'){$('reasons').checked=v==='true';fields();render();}}catch(e){}}
+
+let savedDraft=null;
+
+function syncImport() {
+  const usingImport = imported !== null;
+  $('importEditor').value = imported || '';
+  $('editorPanel').hidden = !usingImport;
+  $('originalControls').hidden = usingImport;
+  $('importControls').hidden = !usingImport;
+  $('importStatus').textContent = usingImport ? 'Imported CV active.' : 'Original CV active.';
+  $('importStatus').classList.toggle('srOnly', !usingImport);
+  $('reset').hidden = usingImport;
+  for (const el of document.querySelectorAll('#originalControls select, #originalControls input, #reset')) {
+    el.disabled = usingImport;
+  }
+}
+async function loadCVFile(f){if(!f)return;$('importStatus').classList.remove('srOnly');const ext=f.name.split('.').pop().toLowerCase();if(!['txt','md','pdf','docx'].includes(ext)||f.size>10000000){$('importStatus').textContent='Choose PDF, DOCX, TXT or MD up to 10 MB.';return;} $('importStatus').textContent='Reading your CV…';try{let text;if(ext==='txt'||ext==='md')text=await f.text();else if(ext==='pdf'){const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;try{let pages=[];for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i);const content=await page.getTextContent();pages.push(content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''));}text=pages.join('\n\n');}finally{await doc.destroy();}}else{await new Promise((resolve,reject)=>{if(window.mammoth)return resolve();const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;}if(!text.trim())throw Error('No selectable text found. Scanned PDFs need OCR; paste extracted text instead.');$('importEditor').value=text;$('editorPanel').hidden=false;$('importStatus').textContent=f.name+' loaded. Review extracted text before applying.';}catch(e){$('importStatus').textContent='Unable to read CV. '+(e.message||'Try pasting the text.');}}
+$('chooseCV').onclick=()=>$('cvFile').click();$('cvFile').onchange=()=>{loadCVFile($('cvFile').files[0]);$('cvFile').value='';};const dz=$('dropZone');dz.ondragover=e=>{e.preventDefault();dz.classList.add('dragging');};dz.ondragleave=()=>dz.classList.remove('dragging');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('dragging');loadCVFile(e.dataTransfer.files[0]);};$('closeEditor').onclick=()=>$('editorPanel').hidden=true;
+
+$('applyImport').onclick=()=>{const value=$('importEditor').value.trim();if(!value){$('importStatus').textContent='Enter CV content first.';return;}const before=imported;imported=value;syncImport();render();offerUndo('Imported CV applied.',()=>{imported=before;syncImport();render();saveStatus();});};
+$('useOriginal').onclick=()=>{const before=imported;imported=null;syncImport();render();offerUndo('Original CV restored.',()=>{imported=before;syncImport();render();saveStatus();});};
+function snapshot(){autoRefresh();return {imported,edits:JSON.parse(JSON.stringify(edits)),mode:$('mode').value,remaining:$('remaining').value,reasons:$('reasons').checked,featured:[...featured].sort((a,b)=>a-b),selected:[...selected],ratings:JSON.parse(JSON.stringify(ratings)),notes:JSON.parse(JSON.stringify(notes)),active};}
+function validDraft(d){return d&&d.version===1&&Number.isFinite(d.savedAt)&&d.state&&['executive','full','hr'].includes(d.state.mode)&&['summary','full','hide'].includes(d.state.remaining)&&typeof d.state.reasons==='boolean'&&Array.isArray(d.state.featured)&&d.state.featured.every(i=>Number.isInteger(i)&&i>=0&&i<jobs.length)&&Array.isArray(d.state.selected)&&d.state.selected.length===jobs.length&&d.state.selected.every(v=>options.some(o=>o[0]===v))&&['cv','h','u','f','ch','cu','cf'].includes(d.state.active)&&Object.keys(frameworks).every(k=>Array.isArray(d.state.ratings?.[k])&&d.state.ratings[k].length===frameworks[k].items.length&&d.state.ratings[k].every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=5))&&Array.isArray(d.state.notes?.[k])&&d.state.notes[k].length===frameworks[k].items.length&&d.state.notes[k].every(v=>typeof v==='string'));}
+function dirty(){return savedDraft?JSON.stringify(snapshot())!==JSON.stringify(savedDraft.state):JSON.stringify(snapshot())!==initialState;}
+function saveStatus(){ $('loadSaved').disabled=!savedDraft;const msg=dirty()?'Unsaved changes':savedDraft?'Saved · '+new Date(savedDraft.savedAt).toLocaleString():'Not saved yet';if($('saveStatus').textContent!==msg)$('saveStatus').textContent=msg;}
+function applyDraft(s){imported=typeof s.imported==='string'?s.imported:null;syncImport();edits=Array.isArray(s.edits)&&s.edits.length===jobs.length?s.edits.map(v=>Array.isArray(v)&&v.every(x=>typeof x==='string')?v:null):jobs.map(()=>null);openSuggestion=-1;$('mode').value=s.mode;$('remaining').value=s.remaining;$('reasons').checked=s.reasons;featured=new Set(s.featured);selected=[...s.selected];ratings=JSON.parse(JSON.stringify(s.ratings));notes=JSON.parse(JSON.stringify(s.notes));fields();syncImport();render();switchTab(s.active);saveStatus();}
+const initialState=JSON.stringify(snapshot());
+let saveToastTimer;
+function closeSaveToast(){clearTimeout(saveToastTimer);$('saveToast').hidden=true;}
+function showSaveToast(ok){clearTimeout(saveToastTimer);const title=ok?'CV is Saved':'Unable to save CV';const detail=ok?'Your progress has been saved successfully.':'Browser storage is unavailable or full. Your current changes are still open. Please try again.';$('saveToast').dataset.kind=ok?'success':'error';$('saveToastIcon').textContent=ok?'✓':'!';$('saveToastTitle').textContent=title;$('saveToastDetail').textContent=detail;$('saveToast').hidden=false;$('saveToastLive').textContent=title+'. '+detail;if(ok)saveToastTimer=setTimeout(closeSaveToast,5000);}
+$('saveToastClose').onclick=closeSaveToast;
+function saveDraft(){rememberReasonPreference();const draft={version:1,savedAt:Date.now(),state:snapshot()};try{localStorage.setItem(SAVE_KEY,JSON.stringify(draft));savedDraft=draft;saveStatus();if($('customizer').open)closeCustomizer();showSaveToast(true);activityRecord("CV saved",true);}catch(e){$('saveStatus').textContent='Unable to save: browser storage unavailable or full.';if($('customizer').open)$('status').textContent='Unable to save. Browser storage is unavailable or full.';else showSaveToast(false);}}
+$('save').onclick=saveDraft;
+$('saveCv').onclick=saveDraft;
+$('loadSaved').onclick=()=>{if(!savedDraft)return;const before=snapshot();applyDraft(savedDraft.state);rememberReasonPreference();offerUndo('Saved configuration restored.',()=>{applyDraft(before);rememberReasonPreference();});};
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const d=JSON.parse(raw);if(d?.state?.ratings&&d?.state?.notes){for(const k of ['ch','cu','cf']){if(!(k in d.state.ratings))d.state.ratings[k]=frameworks[k].items.map(()=>null);if(!(k in d.state.notes))d.state.notes[k]=frameworks[k].items.map(()=>'');}}if(validDraft(d)){if(!d.state.edits)d.state.edits=jobs.map(()=>null);d.state.active='cv';if(!('imported' in d.state))d.state.imported=null;savedDraft=d;applyDraft(d.state);}else throw Error('Invalid draft');}saveStatus();}catch(e){$('saveStatus').textContent='Saved draft unavailable. You can try saving again.';$('loadSaved').disabled=true;}
+restoreReasonPreference();syncImport();saveStatus();
+for(const event of ['input','change','click'])document.addEventListener(event,e=>{if(e.target.closest('#save,#loadSaved,#mobileNav,#customizeCV,#customizeClose,#moreActions'))return;saveStatus();});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveDraft();}});
+window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue='';}});
+
+function makeCVPDF(){
+ const cv=cleanCV(), W=595.28,H=841.89,M=44, width=W-2*M;let pages=[],ops=[],y=H-M;
+ const ctx=document.createElement('canvas').getContext('2d');
+ function bytes(s){return Array.from(s,c=>{const n=c.codePointAt(0),map={'–':150,'—':151,'‘':145,'’':146,'“':147,'”':148,'•':149,'…':133,'·':183,'€':128};return map[c]??(n<=255?n:63)});}
+ function hex(s){return bytes(s).map(n=>n.toString(16).padStart(2,'0')).join('');}
+ function newPage(){if(ops.length)pages.push(ops.join('\n'));ops=[];y=H-M;}
+ function lines(s,size,bold,w){ctx.font=`${bold?'bold ':''}${size}px Arial`;let out=[];for(const para of s.split('\n')){let line='';for(const word of para.split(/\s+/)){if(!word)continue;let test=line?line+' '+word:word;if(ctx.measureText(test).width>w&&line){out.push(line);line=word;}else line=test;while(ctx.measureText(line).width>w&&line.length>1){let k=1;while(k<line.length&&ctx.measureText(line.slice(0,k+1)).width<=w)k++;out.push(line.slice(0,k));line=line.slice(k);}}if(line)out.push(line);}return out;}
+ function ensure(h){if(y-h< M)newPage();}
+ function text(s,size=10,bold=false,indent=0,gap=3,color='0.12 0.17 0.22'){let ls=lines(s,size,bold,width-indent);for(const l of ls){ensure(size*1.35);ops.push(`BT /${bold?'F2':'F1'} ${size} Tf ${color} rg 1 0 0 1 ${M+indent} ${y-size} Tm <${hex(l)}> Tj ET`);y-=size*1.35;}y-=gap;}
+ function content(el){let s=el.innerText||el.textContent; if(el.tagName==='H1'){text(s,22,true,0,4);return;}if(el.tagName==='H2'){ensure(55);y-=9;text(s,12,true,0,4,'0.09 0.23 0.36');ops.push(`0.7 0.76 0.82 RG 0.5 w ${M} ${y} m ${W-M} ${y} l S`);y-=7;return;}if(el.classList.contains('job')){ensure(65);y-=5;for(const c of el.children)content(c);y-=8;return;}if(el.tagName==='H3'){text(s,11,true,0,2);return;}if(el.tagName==='UL'){for(const li of el.children)text('• '+li.textContent,10,false,10,4);return;}if(el.tagName==='P'){s=Array.from(el.childNodes).map(n=>n.nodeName==='BR'?'\n':n.textContent).join('');text(s,el.classList.contains('subtitle')?13:el.classList.contains('meta')||el.classList.contains('contact')?9:10,el.classList.contains('subtitle'),0,4);return;}for(const c of el.children)content(c);}
+ for(const el of cv.children)content(el);newPage();
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];let kids=[];pages.forEach((p,i)=>{p+=`\nBT /F1 8 Tf 0.4 0.4 0.4 rg 1 0 0 1 ${W-M-35} 24 Tm (${i+1} / ${pages.length}) Tj ET`;let id=objects.length+1;kids.push(`${id} 0 R`);objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${id+1} 0 R >>`,`<< /Length ${p.length} >>\nstream\n${p}\nendstream`);});objects[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;let pdf='%PDF-1.4\n',offsets=[0];objects.forEach((o,i)=>{offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${o}\nendobj\n`;});let x=pdf.length;pdf+=`xref\n0 ${offsets.length}\n0000000000 65535 f \n`+offsets.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;return new Blob([pdf],{type:'application/pdf'});
+}
+$('print').onclick=()=>{$('exportDialog').showModal();};
+$('downloadPDF').onclick=()=>{try{const blob=makeCVPDF(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Muhammad_Firdhaus_CV.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('exportDialog').close();exportMessage('PDF generated. Check your browser downloads.');}catch(e){exportMessage('Unable to generate PDF. Try Print / Save as PDF.');}};
+$('browserPrint').onclick=()=>{$('exportDialog').close();window.print();};
+
+
+let aiSource=null;function aiText(){const c=cleanCV();return (c.innerText||c.textContent).trim();}function aiInvalidate(){if(aiSource!==null&&aiSource!==aiText()+'\n'+$('targetRole').value){$('aiResults').replaceChildren();$('aiStatus').textContent='CV or target role changed. Run AI review again.';aiSource=null;}}new MutationObserver(aiInvalidate).observe($('cv'),{childList:true,subtree:true,characterData:true});$('targetRole').addEventListener('input',aiInvalidate);$('aiReview').onclick=async()=>{if(!$('aiConsent').checked){$('aiStatus').textContent='Please consent before sending CV content.';return;}const cv=aiText(),target=$('targetRole').value,source=cv+'\n'+target;const btn=$('aiReview');btn.disabled=true;$('aiResults').replaceChildren();$('aiStatus').textContent='Analysing CV…';try{const res=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cv,target,consent:true})});const data=await res.json();if(!res.ok)throw Error(data.error||'AI unavailable');if(source!==aiText()+'\n'+$('targetRole').value)throw Error('CV changed during review. Run again.');for(const [key,title] of [['ch','Heuristic Evaluation'],['cu','UX Laws Assessment'],['cf','FIRST Principles']]){const section=document.createElement('details');section.open=true;const head=document.createElement('summary');head.textContent=title+' — AI findings';section.append(head);for(const item of data[key]){const p=document.createElement('p');p.style.margin='10px 0';p.textContent=item.criterion+': '+item.observation+' Recommendation: '+item.recommendation;section.append(p);} $('aiResults').append(section);}aiSource=source;$('aiStatus').textContent='AI review complete. Local scores remain separate.';}catch(e){$('aiStatus').textContent='AI review unavailable: '+e.message+'. Local assessment remains available.';}finally{btn.disabled=false;}};
+
+// Version history: separate from the manually saved draft.
+const ACTIVITY_KEY='cv-studio-activity-v20', ACTIVITY_LIMIT=30, ACTIVITY_BUDGET=1800000;
+let activityEntries=[], activitySelection=null, activityStorageWarning='', activityNoteTimer=null;
+function activityFingerprint(s){return JSON.stringify(s);}
+function activityCVText(){
+ const c=cleanCV();
+ c.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));
+ return [...c.querySelectorAll('h1,h2,h3,p,li')].map(n=>(n.tagName==='LI'?'• ':'')+(n.textContent||'').trim()).filter(Boolean).join('\n\n');
+}
+function activityPersist(){
+ const next=activityEntries.slice(0,ACTIVITY_LIMIT);
+ while(next.length>1&&JSON.stringify(next).length>ACTIVITY_BUDGET)next.pop();
+ activityEntries=next;
+ try{localStorage.setItem(ACTIVITY_KEY,JSON.stringify(next));activityStorageWarning='';}
+ catch(e){activityStorageWarning='Browser storage is full or unavailable. Recent checkpoints may be available only until this page closes.';}
+ $('historyStatus').textContent=activityStorageWarning;
+ if(activityStorageWarning)$('status').textContent=activityStorageWarning;
+}
+function activityRecord(action,force=false){
+ const state=snapshot();
+ if(!force&&activityEntries.length&&activityFingerprint(activityEntries[0].state)===activityFingerprint(state))return;
+ const entry={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),at:Date.now(),action,state,preview:activityCVText()};
+ activityEntries.unshift(entry);activityPersist();
+ if($('activityDialog').open){activitySelection=entry.id;activityDraw();}
+}
+function activityInit(){
+ try{const raw=localStorage.getItem(ACTIVITY_KEY);if(raw){const data=JSON.parse(raw);if(!Array.isArray(data))throw Error('Invalid history');activityEntries=data.filter(e=>e&&typeof e.id==='string'&&typeof e.action==='string'&&Number.isFinite(e.at)&&typeof e.preview==='string'&&validDraft({version:1,savedAt:e.at,state:e.state})).slice(0,ACTIVITY_LIMIT);}}
+ catch(e){activityStorageWarning='Previous activity history could not be read. New checkpoints will be recorded.';}
+ if(!activityEntries.length)activityRecord(savedDraft?'Saved draft available at upgrade':'Starting CV',true);
+ else activityRecord('CV reopened');
+}
+function activityDraw(){
+ const list=$('historyItems');list.replaceChildren();const currentState=activityFingerprint(snapshot());
+ $('historyCount').textContent=activityEntries.length+' checkpoint'+(activityEntries.length===1?'':'s');
+ if(!activityEntries.some(e=>e.id===activitySelection))activitySelection=activityEntries[0]?.id;
+ for(const entry of activityEntries){
+  const b=document.createElement('button');b.type='button';b.className='historyItem';b.setAttribute('aria-pressed',String(entry.id===activitySelection));
+  const title=document.createElement('strong');title.textContent=entry.action;
+  const time=document.createElement('small');time.textContent=new Date(entry.at).toLocaleString();
+  b.append(title,time);
+  if(activityFingerprint(entry.state)===currentState){const current=document.createElement('small');current.textContent='Matches current CV';b.append(current);}
+  b.onclick=()=>{activitySelection=entry.id;activityDraw();const chosen=[...list.children].find(el=>el.getAttribute('aria-pressed')==='true');chosen?.focus();};list.append(b);
+ }
+ const e=activityEntries.find(x=>x.id===activitySelection);
+ $('activityRestore').disabled=!e||activityFingerprint(e.state)===currentState;
+ $('historyAction').textContent=e?.action||'No activity yet';
+ $('historyTime').textContent=e?new Date(e.at).toLocaleString():'';
+ const meta=$('historyMeta');meta.replaceChildren();
+ if(e){const entries=e.state.imported!==null?['Imported CV']:['Format: '+({executive:'Executive',full:'Comprehensive',hr:'HR Screening'}[e.state.mode]),'Featured companies: '+e.state.featured.length,'Other employment: '+({summary:'Summarised',full:'Full details',hide:'Hidden'}[e.state.remaining]),'Reasons for leaving: '+(e.state.reasons?'Shown':'Hidden')];for(const value of entries){const span=document.createElement('span');span.textContent=value;meta.append(span);}}
+ $('historyCV').textContent=e?.preview||'No CV preview available.';
+ $('historyCV').scrollTop=0;$('historyStatus').textContent=activityStorageWarning;
+}
+$('activityOpen').onclick=()=>{clearTimeout(activityNoteTimer);activityRecord('Working CV checkpoint');activitySelection=activityEntries[0]?.id;activityDraw();$('activityDialog').showModal();};
+$('activityClose').onclick=()=>$('activityDialog').close();
+$('activityRestore').onclick=()=>{
+ const entry=activityEntries.find(e=>e.id===activitySelection);if(!entry)return;
+ const before=snapshot();if(activityFingerprint(before)===activityFingerprint(entry.state))return;
+ activityRecord('Before restoring previous version',true);
+ applyDraft(JSON.parse(JSON.stringify(entry.state)));rememberReasonPreference();
+ activityRecord('Restored: '+entry.action,true);
+ $('activityDialog').close();
+ $('status').textContent='Previous CV version restored. Save to keep this as your main draft.';
+ offerUndo('Previous CV version restored.',()=>{applyDraft(before);rememberReasonPreference();});
+ $('saveStatus').textContent=dirty()?'Unsaved changes — restored version':$('saveStatus').textContent;
+};
+document.addEventListener('change',e=>{
+ const t=e.target;
+ let action= t.id==='mode'?'CV format changed':t.id==='remaining'?'Employment history display changed':t.id==='reasons'?'Reason visibility changed':t.dataset.feature!==undefined?'Featured companies changed: '+jobs[+t.dataset.feature][0]:t.dataset.reason!==undefined?'Reason for leaving updated: '+jobs[+t.dataset.reason][0]:t.matches('#cvScores textarea[data-framework]')?'Assessment notes updated':null;
+ if(action){clearTimeout(activityNoteTimer);activityRecord(action);}
+});
+document.addEventListener('input',e=>{if(e.target.matches('#cvScores textarea[data-framework]')){clearTimeout(activityNoteTimer);activityNoteTimer=setTimeout(()=>activityRecord('Assessment notes updated'),650);}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const action={reset:'Defaults reset',loadSaved:'Latest saved draft restored',applyImport:'Imported CV applied',useOriginal:'Original CV restored',undoButton:'Undo applied'}[b.id]||(b.dataset.apply!==undefined?'Experience wording updated: '+jobs[+b.dataset.apply][0]:b.dataset.original!==undefined?'Original experience wording restored: '+jobs[+b.dataset.original][0]:null);
+ if(action){clearTimeout(activityNoteTimer);activityRecord(action);}
+});
+window.addEventListener('pagehide',()=>{clearTimeout(activityNoteTimer);activityRecord('Working CV checkpoint');});
+activityInit();
+
+/* V22: These controls change the view only. They never replace CV or note nodes. */
+const mobileLayout = window.matchMedia('(max-width: 850px)');
+// The save status can wrap at narrow widths or large text sizes. Measure only
+// when the toolbar changes size, so scrolling never needs a layout measurement.
+const studioHeader = $('studioHeader');
+function syncHeaderHeight() {
+  if (!mobileLayout.matches) {
+    document.documentElement.style.removeProperty('--mobile-header-height');
+    return;
+  }
+  const height = Math.ceil(studioHeader.getBoundingClientRect().height);
+  if (height > 0) {
+    document.documentElement.style.setProperty('--mobile-header-height', height + 'px');
+  }
+}
+if (typeof ResizeObserver !== 'undefined') {
+  const headerObserver = new ResizeObserver(syncHeaderHeight);
+  headerObserver.observe(studioHeader, {box: 'border-box'});
+} else {
+  window.addEventListener('resize', syncHeaderHeight, {passive:true});
+}
+mobileLayout.addEventListener('change', syncHeaderHeight);
+syncHeaderHeight();
+
+const pageScroll = { home: 0, assessment: 0 };
+const customizer = $('customizer');
+const paintButton = $('customizeCV');
+const more = $('moreActions');
+const mobileDestinations = {home: $('homeNav'), assessment: $('assessmentNav')};
+
+function setMoreMenu(open) {
+  more.setAttribute('aria-expanded', String(open && mobileLayout.matches));
+}
+more.addEventListener('click', () => setMoreMenu(more.getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('click', e => {
+  if (!more.contains(e.target)) {
+    const restoring = mobileLayout.matches && $('loadSaved').contains(e.target);
+    setMoreMenu(false);
+    if (restoring) more.focus({preventScroll:true});
+  }
+});
+document.addEventListener('focusin', e => {
+  if (!e.target.closest('.actions')) setMoreMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && more.getAttribute('aria-expanded') === 'true') {
+    setMoreMenu(false);
+    more.focus({preventScroll:true});
+  }
+});
+for (const modal of [$('activityDialog'), $('exportDialog')]) {
+  modal.addEventListener('close', () => {
+    if (mobileLayout.matches) more.focus({preventScroll:true});
+  });
+}
+
+function updatePaintButton() {
+  paintButton.classList.toggle('compact', mobileLayout.matches && window.scrollY > 64);
+}
+function navigateCV(destination) {
+  if (!mobileLayout.matches || !Object.prototype.hasOwnProperty.call(mobileDestinations, destination)) return;
+  setMoreMenu(false);
+  const current = document.body.dataset.view;
+  if (destination !== current) {
+    pageScroll[current] = window.scrollY;
+    document.body.dataset.view = destination;
+    for (const [key, button] of Object.entries(mobileDestinations)) {
+      if (key === destination) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    window.scrollTo(0, pageScroll[destination]);
+  } else {
+    window.scrollTo(0, 0);
+  }
+  updatePaintButton();
+}
+for (const [key, button] of Object.entries(mobileDestinations)) {
+  button.addEventListener('click', () => navigateCV(key));
+}
+function onLayoutChange() {
+  setMoreMenu(false);
+  if (mobileLayout.matches && document.body.dataset.view === 'assessment') {
+    window.scrollTo(0, pageScroll.assessment);
+  }
+  updatePaintButton();
+}
+mobileLayout.addEventListener('change', onLayoutChange);
+window.addEventListener('scroll', updatePaintButton, {passive:true});
+window.addEventListener('pageshow', updatePaintButton);
+updatePaintButton();
+
+function openCustomizer() {
+  if (customizer.open) return;
+  setMoreMenu(false);
+  closeSaveToast();
+  $('drawerUndo').append($('undoPanel'));
+  $('status').textContent = activityStorageWarning ||
+    (imported !== null ? 'Save keeps the applied CV in this browser.' : 'Changes appear in the preview immediately.');
+  paintButton.setAttribute('aria-expanded','true');
+  customizer.showModal();
+  customizer.scrollTop = 0;
+  $('drawerBody').scrollTop = 0;
+  $('customizeClose').focus({preventScroll:true});
+}
+function closeCustomizer() {
+  if (customizer.open) customizer.close();
+}
+paintButton.addEventListener('click', openCustomizer);
+$('customizeClose').addEventListener('click', closeCustomizer);
+let editAfterClose = false;
+$('editImported').addEventListener('click', () => {
+  editAfterClose = true;
+  closeCustomizer();
+});
+customizer.addEventListener('close', () => {
+  if (customizer.open) return;
+  $('normalUndo').append($('undoPanel'));
+  paintButton.setAttribute('aria-expanded','false');
+  $('copyFallback')?.remove();
+  if (editAfterClose) {
+    editAfterClose = false;
+    if (mobileLayout.matches && document.body.dataset.view !== 'home') navigateCV('home');
+    $('editorPanel').hidden = false;
+    $('importEditor').focus({preventScroll:true});
+    $('editorPanel').scrollIntoView({block:'start'});
+  } else {
+    const target = mobileLayout.matches && document.body.dataset.view === 'assessment' ? $('assessmentNav') : paintButton;
+    target.focus({preventScroll:true});
+  }
+});
+// Only a press that both starts and ends on the backdrop closes the sheet.
+function outsideCustomizer(event) {
+  if (event.target !== customizer) return false;
+  const r = customizer.getBoundingClientRect();
+  return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+}
+let beganOutside = false;
+customizer.addEventListener('pointerdown', event => { beganOutside = outsideCustomizer(event); });
+customizer.addEventListener('click', event => {
+  if (beganOutside && outsideCustomizer(event)) closeCustomizer();
+  beganOutside = false;
+});
+let exportTimer;
+function exportMessage(message) {
+  clearTimeout(exportTimer);
+  $('exportStatus').textContent = message;
+  exportTimer = setTimeout(() => { $('exportStatus').textContent = ''; }, 5000);
+}
+</script>
+</body>
+</html>
+
