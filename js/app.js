@@ -92,7 +92,7 @@ function autoRefresh(){const results=evaluateContent();for(const k of ['ch','cu'
 function score(k){let a=ratings[k].filter(x=>x!==null);return a.length?Math.round(a.reduce((s,x)=>s+x,0)/(a.length*5)*100):null}
 function metrics(){return Object.keys(frameworks).filter(k=>k.startsWith('c')===active.startsWith('c')).map(k=>{let v=score(k);return `<div class="metric"><small>${frameworks[k].title}</small><strong>${v===null?'Not rated':v+'%'}</strong><small>${ratings[k].filter(x=>x!==null).length}/${ratings[k].length} rated</small><div class="track"><span style="width:${v||0}%"></span></div></div>`}).join('')}
 function auditRender(){if(active.startsWith('c'))autoRefresh();let k=active,f=frameworks[k];$('audit').innerHTML=`<div class="auditintro"><h2>${f.title}</h2><p>${f.scope}</p><p class="muted">${k.startsWith('c')?'Automatically evaluated from the current exportable CV. Scores are editorial rule-based proxies, not recruiter testing or factual verification. Unrated items require manual review; use evaluator notes to record findings.':'Initial ratings are provisional expert estimates from the V4 implementation, not user testing. Review again after changing its configuration.'}</p><p>Scale: 0 = not met · 1 = poor · 2 = weak · 3 = adequate · 4 = good · 5 = excellent. Unrated criteria are excluded. Equal weighting within each framework; percentage = earned points / available points × 100.</p></div><div class="scoregrid" id="metrics">${metrics()}</div><p class="muted" id="context"></p>${f.items.map((x,i)=>`<div class="auditrow"><div><h3>${i+1}. ${x[0]}</h3><p>${x[2]}</p><p class="muted"><b>Recommendation:</b> ${x[3]}</p></div><div><label for="rating-${i}">Rating (0–5)</label><select id="rating-${i}" data-rating="${i}" ${k.startsWith('c')?'disabled':''}>${['Unrated',0,1,2,3,4,5].map(v=>`<option value="${v==='Unrated'?'':v}" ${(v==='Unrated'?ratings[k][i]===null:ratings[k][i]===v)?'selected':''}>${v}</option>`).join('')}</select></div><div class="notes"><label for="note-${i}">Evaluator notes</label><textarea id="note-${i}" data-note="${i}" placeholder="Add observations or evidence">${esc(notes[k][i])}</textarea></div></div>`).join('')}<div class="auditactions"><button id="auditreset">${k.startsWith('c')?'Re-evaluate CV':'Restore estimated ratings'}</button><button id="auditclear" ${k.startsWith('c')?'hidden':''}>Clear ratings</button><button class="primary" id="auditexport">Download assessment report</button></div>`;$('context').textContent='Current CV: '+$('mode').selectedOptions[0].text+' · '+$('count').textContent+' · Reasons '+($('reasons').checked?'visible':'hidden');$('auditreset').onclick=()=>{if(k.startsWith('c')){auditRender();return;}rememberRatings(k,k.startsWith('c')?'Content ratings reset.':'Estimated ratings restored.');ratings[k]=f.items.map(x=>x[1]);auditRender()};$('auditclear').onclick=()=>{rememberRatings(k,'Assessment ratings cleared.');ratings[k]=f.items.map(()=>null);auditRender()};$('auditexport').onclick=exportAudit;}
-function exportAudit(){autoRefresh();let report='CV Studio V21 — Assessment report\n'+($('mode').selectedOptions[0].text+' · '+$('count').textContent)+'\nGenerator estimates and automated rule-based CV content ratings; not validated user testing. Unrated criteria require manual review.\nScale 0–5, equal weighting, unrated excluded.\n';for(let k in frameworks){report+='\n'+frameworks[k].title+': '+(score(k)===null?'Not rated':score(k)+'%')+'\n';frameworks[k].items.forEach((x,i)=>{report+=`${x[0]}: ${ratings[k][i]===null?'Unrated':ratings[k][i]+'/5'}\nObservation: ${x[2]}\nRecommendation: ${x[3]}\nEvaluator notes: ${notes[k][i]}\n\n`})}let url=URL.createObjectURL(new Blob([report],{type:'text/plain'}));let a=document.createElement('a');a.href=url;a.download='CV_Assessment_Report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportAudit(){autoRefresh();let report='CV Studio V22 — Assessment report\n'+($('mode').selectedOptions[0].text+' · '+$('count').textContent)+'\nGenerator estimates and automated rule-based CV content ratings; not validated user testing. Unrated criteria require manual review.\nScale 0–5, equal weighting, unrated excluded.\n';for(let k in frameworks){report+='\n'+frameworks[k].title+': '+(score(k)===null?'Not rated':score(k)+'%')+'\n';frameworks[k].items.forEach((x,i)=>{report+=`${x[0]}: ${ratings[k][i]===null?'Unrated':ratings[k][i]+'/5'}\nObservation: ${x[2]}\nRecommendation: ${x[3]}\nEvaluator notes: ${notes[k][i]}\n\n`})}let url=URL.createObjectURL(new Blob([report],{type:'text/plain'}));let a=document.createElement('a');a.href=url;a.download='CV_Assessment_Report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('audit').addEventListener('change',e=>{if(e.target.dataset.rating!==undefined){ratings[active][+e.target.dataset.rating]=e.target.value===''?null:+e.target.value;$('metrics').innerHTML=metrics()}});$('audit').addEventListener('input',e=>{if(e.target.dataset.note!==undefined)notes[active][+e.target.dataset.note]=e.target.value});
 function switchTab(k){active='cv';$('workspace').hidden=false;$('audit').hidden=true;}
 switchTab('cv');
@@ -255,8 +255,30 @@ document.addEventListener('click',e=>{
 window.addEventListener('pagehide',()=>{clearTimeout(activityNoteTimer);activityRecord('Working CV checkpoint');});
 activityInit();
 
-/* V21: These controls change the view only. They never replace CV or note nodes. */
+/* V22: These controls change the view only. They never replace CV or note nodes. */
 const mobileLayout = window.matchMedia('(max-width: 850px)');
+// The save status can wrap at narrow widths or large text sizes. Measure only
+// when the toolbar changes size, so scrolling never needs a layout measurement.
+const studioHeader = $('studioHeader');
+function syncHeaderHeight() {
+  if (!mobileLayout.matches) {
+    document.documentElement.style.removeProperty('--mobile-header-height');
+    return;
+  }
+  const height = Math.ceil(studioHeader.getBoundingClientRect().height);
+  if (height > 0) {
+    document.documentElement.style.setProperty('--mobile-header-height', height + 'px');
+  }
+}
+if (typeof ResizeObserver !== 'undefined') {
+  const headerObserver = new ResizeObserver(syncHeaderHeight);
+  headerObserver.observe(studioHeader, {box: 'border-box'});
+} else {
+  window.addEventListener('resize', syncHeaderHeight, {passive:true});
+}
+mobileLayout.addEventListener('change', syncHeaderHeight);
+syncHeaderHeight();
+
 const pageScroll = { home: 0, assessment: 0 };
 const customizer = $('customizer');
 const paintButton = $('customizeCV');
